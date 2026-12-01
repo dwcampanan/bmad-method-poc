@@ -1,0 +1,223 @@
+{
+  "exportedAt": "2026-12-01T21:49:45.417Z",
+  "source": "docmost",
+  "version": "0.97.0",
+  "pages": {
+    "Migraci%C3%B3n%20.NET10.md": {
+      "pageId": "01a179bd-95ba-739f-ac7d-5050a580af0d",
+      "slugId": "6JyNglv7sL",
+      "icon": null,
+      "position": "a20lb",
+      "parentPath": null,
+      "createdAt": "2026-10-26T19:43:50.207Z",
+      "updatedAt": "2026-12-01T20:13:34.865Z"
+    },
+    "Migraci%C3%B3n%20.NET10/Est%C3%A1ndar%20de%20versionamiento%20para%20proyectos%20de%20migraci%C3%B3n.md": {
+      "pageId": "01a179bd-95ba-739f-ac7d-461bce8c966e",
+      "slugId": "NzaudIKbLH",
+      "icon": null,
+      "position": "a00OM",
+      "parentPath": "Migraci%C3%B3n%20.NET10.md",
+      "createdAt": "2026-10-26T19:43:50.207Z",
+      "updatedAt": "2026-10-26T22:56:39.589Z"
+    },
+    "Migraci%C3%B3n%20.NET10/0%20%C2%B7%20Empezar%20aqu%C3%AD.md": {
+      "pageId": "01a17a6b-a87d-786f-96a7-4fdf7ee419cf",
+      "slugId": "PdVgZC2Yuh",
+      "icon": null,
+      "position": "a24L9",
+      "parentPath": "Migraci%C3%B3n%20.NET10.md",
+      "createdAt": "2026-10-26T22:53:58.264Z",
+      "updatedAt": "2026-10-26T22:53:58.264Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo.md": {
+      "pageId": "01a17a6c-9eb5-7287-b167-c3728c73195d",
+      "slugId": "5IanLXdnxB",
+      "icon": null,
+      "position": "a496y",
+      "parentPath": "Migraci%C3%B3n%20.NET10.md",
+      "createdAt": "2026-10-26T22:55:01.298Z",
+      "updatedAt": "2026-10-26T22:55:01.298Z"
+    },
+    "Migraci%C3%B3n%20.NET10/02-estandares.md": {
+      "pageId": "01a17a6c-a9d0-730a-8ea8-2e964ecbfbf0",
+      "slugId": "h02KH1QaCe",
+      "icon": null,
+      "position": "a57qF",
+      "parentPath": "Migraci%C3%B3n%20.NET10.md",
+      "createdAt": "2026-10-26T22:55:04.143Z",
+      "updatedAt": "2026-10-26T22:55:04.143Z"
+    },
+    "Migraci%C3%B3n%20.NET10/05-referencia.md": {
+      "pageId": "01a17a6c-b2af-76bc-b18c-fee0bcab6197",
+      "slugId": "A2Zvdz0ILP",
+      "icon": null,
+      "position": "a896X",
+      "parentPath": "Migraci%C3%B3n%20.NET10.md",
+      "createdAt": "2026-10-26T22:55:06.414Z",
+      "updatedAt": "2026-10-26T22:55:06.414Z"
+    },
+    "Migraci%C3%B3n%20.NET10/03-propuestas.md": {
+      "pageId": "01a17a6c-adf7-74e9-96f1-87df0df74e42",
+      "slugId": "btIGEiQLJN",
+      "icon": null,
+      "position": "a61fC",
+      "parentPath": "Migraci%C3%B3n%20.NET10.md",
+      "createdAt": "2026-10-26T22:55:05.206Z",
+      "updatedAt": "2026-10-26T22:55:05.206Z"
+    },
+    "Migraci%C3%B3n%20.NET10/04-servicios.md": {
+      "pageId": "01a17a6c-b17e-7ac9-93b9-d20a66bb77ef",
+      "slugId": "QxxlmJ4uwR",
+      "icon": null,
+      "position": "a7AQc",
+      "parentPath": "Migraci%C3%B3n%20.NET10.md",
+      "createdAt": "2026-10-26T22:55:06.110Z",
+      "updatedAt": "2026-10-26T22:55:06.110Z"
+    },
+    "Migraci%C3%B3n%20.NET10/04-servicios/Pasarela%20de%20documentaci%C3%B3n%20hacia%20Docmost%20%E2%80%94%20dise%C3%B1o.md": {
+      "pageId": "01a17a6c-b1d1-710a-a0b9-e53aea4f9d04",
+      "slugId": "lNwmE0OEQq",
+      "icon": null,
+      "position": "a019Q",
+      "parentPath": "Migraci%C3%B3n%20.NET10/04-servicios.md",
+      "createdAt": "2026-10-26T22:55:06.191Z",
+      "updatedAt": "2026-10-26T22:55:06.191Z"
+    },
+    "Migraci%C3%B3n%20.NET10/03-propuestas/Componente%20gen%C3%A9rico%20de%20almacenamiento%20de%20claves.md": {
+      "pageId": "01a17a6c-aea5-78d9-a46e-a861bf0a2689",
+      "slugId": "ywWNbcvT13",
+      "icon": null,
+      "position": "a05iC",
+      "parentPath": "Migraci%C3%B3n%20.NET10/03-propuestas.md",
+      "createdAt": "2026-10-26T22:55:05.377Z",
+      "updatedAt": "2026-10-26T22:55:05.377Z"
+    },
+    "Migraci%C3%B3n%20.NET10/03-propuestas/Convenci%C3%B3n%20de%20t%C3%ADtulos%20de%20PR%20y%20mensajes%20de%20commit.md": {
+      "pageId": "01a17a6c-af83-769c-a024-0cb9443ae495",
+      "slugId": "wvEW1FBLIp",
+      "icon": null,
+      "position": "a1CAg",
+      "parentPath": "Migraci%C3%B3n%20.NET10/03-propuestas.md",
+      "createdAt": "2026-10-26T22:55:05.601Z",
+      "updatedAt": "2026-10-26T22:55:05.601Z"
+    },
+    "Migraci%C3%B3n%20.NET10/03-propuestas/Esquema%20de%20pruebas%20para%20migraciones.md": {
+      "pageId": "01a17a6c-b099-7083-8bfe-66f66f6e7414",
+      "slugId": "VsQV7xIELi",
+      "icon": null,
+      "position": "a27bg",
+      "parentPath": "Migraci%C3%B3n%20.NET10/03-propuestas.md",
+      "createdAt": "2026-10-26T22:55:05.874Z",
+      "updatedAt": "2026-10-26T22:55:05.874Z"
+    },
+    "Migraci%C3%B3n%20.NET10/05-referencia/Glosario%20de%20t%C3%A9rminos%20t%C3%A9cnicos.md": {
+      "pageId": "01a17a6c-b2e9-738d-9f88-33bccbf519db",
+      "slugId": "1xWmQfnDzd",
+      "icon": null,
+      "position": "a04uR",
+      "parentPath": "Migraci%C3%B3n%20.NET10/05-referencia.md",
+      "createdAt": "2026-10-26T22:55:06.472Z",
+      "updatedAt": "2026-10-26T22:55:06.472Z"
+    },
+    "Migraci%C3%B3n%20.NET10/02-estandares/Est%C3%A1ndar%20de%20versionamiento%20para%20proyectos%20de%20migraci%C3%B3n.md": {
+      "pageId": "01a17a6c-ace1-7f85-b059-95457c791804",
+      "slugId": "djPjIGlFiW",
+      "icon": null,
+      "position": "a24ER",
+      "parentPath": "Migraci%C3%B3n%20.NET10/02-estandares.md",
+      "createdAt": "2026-10-26T22:55:04.924Z",
+      "updatedAt": "2026-11-12T21:26:20.379Z"
+    },
+    "Migraci%C3%B3n%20.NET10/02-estandares/An%C3%A1lisis%20de%20calidad%20de%20c%C3%B3digo%20%E2%80%94%20SonarQube%20y%20ReSharper.md": {
+      "pageId": "01a17a6c-aa68-70a8-b10d-1811995e6ffb",
+      "slugId": "kRLdoeS8qV",
+      "icon": null,
+      "position": "a0AV3",
+      "parentPath": "Migraci%C3%B3n%20.NET10/02-estandares.md",
+      "createdAt": "2026-10-26T22:55:04.290Z",
+      "updatedAt": "2026-11-12T21:26:16.282Z"
+    },
+    "Migraci%C3%B3n%20.NET10/02-estandares/M%C3%ADnimo%20de%20calidad%20exigible%20%E2%80%94%20proyectos%20.NET%2010.md": {
+      "pageId": "01a17a6c-ab99-7214-b9af-5ac2980ebfea",
+      "slugId": "hwOywhVwh9",
+      "icon": null,
+      "position": "a17gs",
+      "parentPath": "Migraci%C3%B3n%20.NET10/02-estandares.md",
+      "createdAt": "2026-10-26T22:55:04.596Z",
+      "updatedAt": "2026-10-26T22:55:04.596Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/6%20%C2%B7%20Portar%20el%20comportamiento.md": {
+      "pageId": "01a17a6c-a69a-7b6d-8981-a7ebf22aef2e",
+      "slugId": "KjbrIT94KS",
+      "icon": null,
+      "position": "a5BSj",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo.md",
+      "createdAt": "2026-10-26T22:55:03.309Z",
+      "updatedAt": "2026-11-24T15:38:22.990Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/1%20%C2%B7%20Diagn%C3%B3stico%20y%20alcance.md": {
+      "pageId": "01a17a6c-9f85-7581-978a-318e152ab474",
+      "slugId": "STLrQaedlW",
+      "icon": null,
+      "position": "a024K",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo.md",
+      "createdAt": "2026-10-26T22:55:01.505Z",
+      "updatedAt": "2026-10-26T22:55:01.505Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/2%20%C2%B7%20Arquitectura%20destino.md": {
+      "pageId": "01a17a6c-a0d9-7ebc-bfca-90e3f57ba5a2",
+      "slugId": "UIUvx7dbfi",
+      "icon": null,
+      "position": "a10yN",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo.md",
+      "createdAt": "2026-10-26T22:55:01.846Z",
+      "updatedAt": "2026-10-26T22:55:01.846Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/3%20%C2%B7%20Proyecto%20en%20Azure%20DevOps.md": {
+      "pageId": "01a17a6c-a297-77ec-9242-f063b83694a5",
+      "slugId": "T40gL9wBKC",
+      "icon": null,
+      "position": "a25af",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo.md",
+      "createdAt": "2026-10-26T22:55:02.289Z",
+      "updatedAt": "2026-10-26T22:55:02.289Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/4%20%C2%B7%20Ejecuci%C3%B3n%20paso%20a%20paso.md": {
+      "pageId": "01a17a6c-a3de-75a6-971f-4a31d93675d5",
+      "slugId": "WqGpJ3Y0wq",
+      "icon": null,
+      "position": "a39lB",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo.md",
+      "createdAt": "2026-10-26T22:55:02.618Z",
+      "updatedAt": "2026-10-26T22:55:02.618Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/5%20%C2%B7%20Flujo%20de%20trabajo%20diario.md": {
+      "pageId": "01a17a6c-a500-778d-9283-a95477c1071f",
+      "slugId": "ayHwT1y3kL",
+      "icon": null,
+      "position": "a49tT",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo.md",
+      "createdAt": "2026-10-26T22:55:02.910Z",
+      "updatedAt": "2026-10-26T22:55:02.910Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/imagenes.md": {
+      "pageId": "01a17a6c-a8aa-75cf-a17b-10d448c66013",
+      "slugId": "hYu5Z7sW6p",
+      "icon": null,
+      "position": "a6Bya",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo.md",
+      "createdAt": "2026-10-26T22:55:03.849Z",
+      "updatedAt": "2026-10-26T22:55:03.849Z"
+    },
+    "Migraci%C3%B3n%20.NET10/01-metodo/imagenes/Im%C3%A1genes%20de%20la%20gu%C3%ADa.md": {
+      "pageId": "01a17a6c-a8f1-7d81-b753-a4badcafca45",
+      "slugId": "GUqL9hGXKA",
+      "icon": null,
+      "position": "a02tw",
+      "parentPath": "Migraci%C3%B3n%20.NET10/01-metodo/imagenes.md",
+      "createdAt": "2026-10-26T22:55:03.920Z",
+      "updatedAt": "2026-11-24T15:38:48.322Z"
+    }
+  }
+}
