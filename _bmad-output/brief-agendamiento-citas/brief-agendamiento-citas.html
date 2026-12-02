@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brief · Agendamiento de citas para un consultorio médico</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5b6676; --line: #dfe4ea; --paper: #fbfaf7;
+    --accent: #0f6e6a; --accent-soft: #e3f1ef; --warn: #9a5b00; --warn-soft: #fdf2e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 64px; }
+  header.mast { border-bottom: 4px solid var(--ink); padding: 40px 0 20px; margin-bottom: 28px; }
+  .kicker { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: var(--accent); font-weight: 700; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 8px 0 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 13px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); }
+  .chip.final { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .lead { background: var(--accent-soft); border-left: 6px solid var(--accent); padding: 22px 26px; border-radius: 4px; margin-bottom: 36px; }
+  .lead p { margin: 0 0 12px; font-size: 17.5px; } .lead p:last-child { margin: 0; }
+  h2 { font-family: Georgia, serif; font-size: 22px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 15px; margin: 16px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px 40px; margin-bottom: 36px; }
+  .full { grid-column: 1 / -1; }
+  ul, ol { padding-left: 20px; margin: 6px 0; } li { margin: 4px 0; }
+  .pain { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin-top: 12px; }
+  .pain strong { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f1f3f5; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .sc { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .sc div { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; font-size: 14.5px; }
+  .sc b { display: block; color: var(--accent); font-size: 13px; letter-spacing: .03em; }
+  .sc .m b { color: var(--warn); }
+  .stop { margin-top: 12px; background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 10px 14px; font-size: 15px; }
+  .scope { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; }
+  .scope > div { border-radius: 6px; padding: 14px 16px; border: 1px solid var(--line); background: #fff; }
+  .scope .v1 { border: 2px solid var(--accent); }
+  .scope h3 { margin-top: 0; }
+  .constraints { columns: 2; column-gap: 32px; font-size: 15px; }
+  figure { margin: 8px 0 0; } figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  footer.ask { background: var(--ink); color: #eef1f4; padding: 26px 28px; border-radius: 6px; }
+  footer.ask h2 { color: #fff; border-color: #3a4554; }
+  footer.ask li { margin: 6px 0; } footer.ask b { color: #8fd6cf; }
+  @media (max-width: 760px) {
+    .grid, .scope { grid-template-columns: 1fr; } .constraints { columns: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">Brief de producto · Caso ilustrativo para el manual de BMad Method</div>
+    <h1>Agendamiento de citas para un consultorio médico</h1>
+    <div class="meta">
+      <span class="chip final">Final</span>
+      <span class="chip">2 de diciembre de 2026</span>
+      <span class="chip">Quito, Ecuador</span>
+      <span class="chip">.NET 10 · Angular · Blazor</span>
+    </div>
+  </header>
+
+  <section class="lead" aria-label="Resumen ejecutivo">
+    <p>Un médico de Quito atiende a un grupo reducido de pacientes propios en dos bloques diarios: de 11:00 a 14:00, y desde las 17:30 hasta terminar. Hoy cada cita se negocia por llamada o por WhatsApp y se anota en una libreta física. Agendar depende de que el médico esté disponible para contestar: lo interrumpe y deja sin respuesta a quien escribe fuera de horario.</p>
+    <p>Este sistema permite que sus pacientes, o la recepcionista en su nombre, agenden solos una hora exacta en la agenda que el médico configura, con confirmación inmediata por correo. Hay una web en Angular y una app móvil en Blazor sobre un backend .NET 10, en español con opción de inglés y con los datos personales protegidos según la ley ecuatoriana. Las herramientas genéricas de agenda no sirven aquí, porque no entienden un cupo pequeño, flexible y reservado a pacientes con ficha. Ese cupo es el centro de la forma de trabajar del médico: pocos pacientes, mejor atendidos.</p>
+    <p>La primera versión se limita a la lista de pacientes con ficha, el registro, la configuración de la agenda, el agendamiento y la confirmación por correo. Es un caso ilustrativo: su otro objetivo es servir de recorrido completo de BMad Method para el manual del equipo en <code>docs/manual-bmad/</code>.</p>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>Problema</h2>
+      <h3>El consultorio</h3>
+      <ul>
+        <li>Un solo médico, cuyo lema es atender a pocos pacientes para atenderlos mejor. Solo atiende a pacientes que ya tienen ficha médica en el consultorio.</li>
+        <li>Cada consulta dura entre 15 y 30 minutos. El médico respeta las horas agendadas, pero es flexible: si un paciente se atrasa o no llega, atiende al siguiente y termina antes.</li>
+        <li>La recepcionista atiende el teléfono convencional, que solo está disponible mientras el médico está en el consultorio.</li>
+      </ul>
+      <h3>Cómo se agenda hoy</h3>
+      <ol>
+        <li>El paciente llama por celular o escribe por WhatsApp al consultorio para preguntar si hay disponibilidad.</li>
+        <li>El médico revisa su libreta física y acepta la cita o propone otra fecha u hora.</li>
+        <li>La cita queda confirmada en ese momento.</li>
+      </ol>
+      <div class="pain"><strong>Dolor principal:</strong> agendar depende de que el médico esté disponible para contestar. Lo interrumpe, y quien escribe fuera de horario se queda sin respuesta.<br><span style="color:var(--muted);font-size:14.5px">Costos secundarios: cuadrar un horario toma varios mensajes, la agenda solo se puede consultar donde está la libreta y hay riesgo de doble agendamiento u olvido.</span></div>
+    </section>
+
+    <section>
+      <h2>Solución</h2>
+      <p>Una plataforma de agendamiento, con web y app móvil, donde los pacientes del consultorio agendan su cita sin depender de que el médico esté disponible para contestar.</p>
+      <ul>
+        <li><b>Lista de pacientes con ficha:</b> el médico o la recepcionista registran a los pacientes que tienen ficha médica en el consultorio.</li>
+        <li><b>Registro solo para pacientes de la lista:</b> nombre, alias, identificación, correo, celular y contraseña. Solo puede registrarse quien tenga su número de identificación en la lista.</li>
+        <li><b>Agenda configurada por el médico:</b> hora de inicio, número de pacientes y tiempo máximo por paciente para cada bloque.</li>
+        <li><b>Hora exacta y confirmación inmediata:</b> la hora es una referencia, no un compromiso al minuto.</li>
+        <li><b>Agendamiento por la recepcionista:</b> el paciente debe estar en la lista, pero no necesita tener cuenta.</li>
+        <li><b>Confirmación por correo</b> cuando el agendamiento es exitoso.</li>
+      </ul>
+      <figure>
+        <svg viewBox="0 0 480 120" width="100%" role="img" aria-label="Franjas de un día: seis citas de 30 minutos entre las 11:00 y las 14:00, y desde las 17:30 tantas franjas como pacientes defina el médico">
+          <line x1="10" y1="70" x2="470" y2="70" stroke="#dfe4ea" stroke-width="2"/>
+          <g fill="#0f6e6a">
+            <rect x="10"  y="50" width="34" height="40" rx="3"/><rect x="47"  y="50" width="34" height="40" rx="3"/>
+            <rect x="84"  y="50" width="34" height="40" rx="3"/><rect x="121" y="50" width="34" height="40" rx="3"/>
+            <rect x="158" y="50" width="34" height="40" rx="3"/><rect x="195" y="50" width="34" height="40" rx="3"/>
+          </g>
+          <g fill="#0f6e6a" opacity=".85">
+            <rect x="280" y="50" width="34" height="40" rx="3"/><rect x="317" y="50" width="34" height="40" rx="3"/>
+            <rect x="354" y="50" width="34" height="40" rx="3"/>
+          </g>
+          <g fill="none" stroke="#0f6e6a" stroke-dasharray="4 3">
+            <rect x="391" y="50" width="34" height="40" rx="3"/><rect x="428" y="50" width="34" height="40" rx="3"/>
+          </g>
+          <text x="10" y="40" font-size="12" fill="#1c2430" font-weight="600">Mañana · 11:00–14:00</text>
+          <text x="10" y="108" font-size="11" fill="#5b6676">6 citas fijas de 30 min</text>
+          <text x="280" y="40" font-size="12" fill="#1c2430" font-weight="600">Tarde · desde 17:30</text>
+          <text x="280" y="108" font-size="11" fill="#5b6676">tantas franjas como pacientes defina</text>
+        </svg>
+        <figcaption>Franjas de 30 minutos, el tiempo máximo de atención. En la tarde, el número de citas lo fija el médico.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>Qué lo hace diferente</h2>
+      <p>La alternativa real no es otro software: es seguir con la libreta y WhatsApp, o adoptar una agenda genérica (Google Calendar compartido, Calendly y similares).</p>
+      <ul>
+        <li><b>Frente a la libreta y WhatsApp:</b> el paciente agenda a cualquier hora sin interrumpir al médico, y la agenda no se queda en el consultorio.</li>
+        <li><b>Frente a las agendas genéricas:</b> ninguna se adapta a bloques de capacidad fija, a una tarde que termina cuando termina la atención, a horas que son una referencia flexible ni a un cupo reservado a pacientes con ficha. Una agenda pública abre el consultorio a cualquiera, y eso contradice el lema del médico.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Visión</h2>
+      <p>Si funciona, el sistema acompaña al consultorio cuando crezca a 2 o 3 médicos, cada uno con su propia agenda y sus propios pacientes, y con notificaciones por WhatsApp, que es el canal que los pacientes ya usan. El principio no cambia: pocos pacientes por médico, mejor atendidos.</p>
+    </section>
+
+    <section class="full">
+      <h2>A quién sirve</h2>
+      <table>
+        <thead><tr><th>Usuario</th><th>Canal</th><th>Qué necesita</th><th>Cómo se ve el éxito</th></tr></thead>
+        <tbody>
+          <tr><td><b>Paciente con ficha</b></td><td>Web y app móvil</td><td>Conseguir una cita sin esperar respuesta del médico</td><td>Agenda en minutos, a cualquier hora, y recibe la confirmación por correo</td></tr>
+          <tr><td><b>Médico</b></td><td>Web y app móvil</td><td>Controlar cuántos pacientes recibe, cuándo y quiénes</td><td>Su agenda se llena sola dentro de los límites que fijó, solo con sus pacientes y sin interrupciones</td></tr>
+          <tr><td><b>Recepcionista</b></td><td>Web</td><td>Mantener la lista de pacientes con ficha y agendar a quien llama al teléfono convencional</td><td>Agenda al paciente de la lista durante la llamada, tenga o no cuenta</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="full">
+      <h2>Criterios de éxito</h2>
+      <div class="sc">
+        <div id="SC-1"><b>SC-1 · Agendamiento sin el médico</b>El médico no interviene en ninguna cita agendada por el sistema; todas las agenda el paciente o la recepcionista.</div>
+        <div id="SC-2"><b>SC-2 · Cero doble agendamiento</b>Ninguna franja tiene más de una cita, incluso si dos personas eligen la misma hora al mismo tiempo.</div>
+        <div id="SC-3"><b>SC-3 · Capacidad respetada</b>Nunca se agendan más citas que las que el médico configuró por bloque.</div>
+        <div id="SC-4"><b>SC-4 · Solo pacientes con ficha</b>Ninguna persona sin ficha médica en el consultorio logra agendar.</div>
+        <div id="SC-5"><b>SC-5 · Confirmación entregada</b>Toda cita agendada genera su correo de confirmación en menos de 5 minutos.</div>
+        <div id="SC-6"><b>SC-6 · Bilingüe sin textos fijos</b>Toda pantalla y todo correo están disponibles en español e inglés, sin textos visibles escritos en el código.</div>
+        <div id="SC-7"><b>SC-7 · Datos protegidos</b>Los datos sensibles se guardan cifrados en la base de datos y no hay secretos en el repositorio.</div>
+        <div id="SC-8" class="m"><b>SC-8 · Manual: recorrido completo</b>El manual cubre de punta a punta el camino del brief hasta la primera épica implementada y aceptada.</div>
+        <div id="SC-9" class="m"><b>SC-9 · Manual: reproducible sin ayuda</b>Un desarrollador que no conoce BMad repite el flujo siguiendo solo el manual.</div>
+      </div>
+      <div class="stop"><b>Señal para detenerse:</b> si el flujo de BMad no logra llevar la primera épica a implementación, el caso deja de servir para el manual, aunque el producto parezca viable. Esto se revisa antes de abrir la segunda épica.</div>
+    </section>
+
+    <section class="full">
+      <h2>Alcance</h2>
+      <div class="scope">
+        <div class="v1">
+          <h3>Primera versión</h3>
+          <ul>
+            <li>Lista de pacientes con ficha, mantenida por el médico o la recepcionista</li>
+            <li>Registro e inicio de sesión, solo para pacientes de la lista</li>
+            <li>Configuración de la agenda del médico</li>
+            <li>Agendamiento con hora exacta, por el paciente o por la recepcionista</li>
+            <li>Confirmación por correo</li>
+            <li>Español e inglés en todo texto visible</li>
+            <li>Las restricciones de seguridad y protección de datos desde el inicio</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Segunda épica</h3>
+          <ul>
+            <li>Cancelaciones, reprogramaciones e inasistencias</li>
+            <li>Recordatorio un día antes de la cita; si la cita es el mismo día, justo después de la confirmación</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Fuera del horizonte inmediato</h3>
+          <ul>
+            <li>Notificaciones por WhatsApp</li>
+            <li>Varios médicos</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Restricciones fijadas (el detalle técnico lo decide la arquitectura)</h3>
+      <ul class="constraints">
+        <li>Backend en .NET 10, web en Angular (última versión), app móvil en Blazor</li>
+        <li>Todo texto visible en español, con opción de inglés</li>
+        <li>Sesiones con Keycloak</li>
+        <li>Comunicación cifrada entre el front y el backend; transferencia con JWE</li>
+        <li>Datos sensibles cifrados en la base de datos y en tránsito</li>
+        <li>Cumplimiento de la LOPDP de Ecuador; las obligaciones concretas las precisa el PRD</li>
+        <li>Secretos en un servicio de secretos</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer class="ask">
+    <h2>Preguntas abiertas para el PRD y la arquitectura</h2>
+    <ul>
+      <li><b>Correo sin cuenta:</b> cuando la recepcionista agenda a un paciente sin cuenta, ¿a qué correo va la confirmación? Probablemente la lista de pacientes con ficha deba guardar el correo. Lo decide el PRD.</li>
+      <li><b>Citas por paciente:</b> ¿cuántas citas puede tener un mismo paciente a la vez?</li>
+      <li><b>Segunda épica:</b> ¿qué hace el sistema con una inasistencia? ¿Hay plazo mínimo para cancelar o reprogramar?</li>
+      <li><b>LOPDP:</b> qué obligaciones concretas aplican (consentimiento, derechos del titular, plazos de conservación). No se asume ninguna.</li>
+      <li><b>JWE sobre TLS:</b> la arquitectura debe justificar qué riesgo cubre cifrar la carga útil además de HTTPS.</li>
+    </ul>
+  </footer>
+</div>
+</body>
+</html>
