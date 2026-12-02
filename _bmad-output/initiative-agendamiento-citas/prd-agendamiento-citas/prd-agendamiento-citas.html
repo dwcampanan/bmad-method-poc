@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRD · Agendamiento de citas para un consultorio médico</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5b6676; --line: #dfe4ea; --paper: #fbfaf7;
+    --accent: #0f6e6a; --accent-soft: #e3f1ef; --warn: #9a5b00; --warn-soft: #fdf2e0;
+    --b1: #f1f7f6; --b2: #d9ecea; --b3: #b9dcd7; --later: #8a94a3;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 64px; }
+  header.mast { border-bottom: 4px solid var(--ink); padding: 40px 0 20px; margin-bottom: 24px; }
+  .kicker { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; color: var(--accent); font-weight: 700; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 8px 0 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 13px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); white-space: nowrap; }
+  .chip.final { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chip.later { background: #f1f3f5; color: var(--later); border-style: dashed; }
+  .chip.first { background: var(--warn); color: #fff; border-color: var(--warn); }
+  .chip.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+  /* Franja-resumen */
+  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 0 0 22px; }
+  .strip a { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 6px; padding: 12px 14px; }
+  .strip a:hover { border-color: var(--accent); }
+  .strip .n { font-family: Georgia, serif; font-size: 30px; line-height: 1; font-weight: 700; color: var(--accent); }
+  .strip .n small { font-size: 16px; color: var(--muted); font-weight: 400; }
+  .strip .l { font-size: 13.5px; font-weight: 600; margin-top: 6px; }
+  .strip .s { font-size: 12.5px; color: var(--muted); }
+  .strip a.w { border-top-color: var(--warn); } .strip a.w .n { color: var(--warn); }
+
+  /* Índice */
+  nav.toc { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px 18px; margin-bottom: 30px; }
+  nav.toc b { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  nav.toc ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 32px; font-size: 15px; }
+  nav.toc a { color: var(--ink); }
+
+  .lead { background: var(--accent-soft); border-left: 6px solid var(--accent); padding: 20px 24px; border-radius: 4px; margin-bottom: 24px; }
+  .lead p { margin: 0 0 12px; font-size: 17px; } .lead p:last-child { margin: 0; }
+  section.sec { margin: 0 0 44px; scroll-margin-top: 12px; }
+  h2 { font-family: Georgia, serif; font-size: 24px; margin: 0 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  h2 .num { color: var(--accent); font-size: 16px; margin-right: 8px; }
+  h3 { font-size: 14px; margin: 22px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  p { margin: 8px 0; }
+  ul, ol { padding-left: 20px; margin: 6px 0; } li { margin: 4px 0; }
+  a { color: var(--accent); }
+  a.ref { font-weight: 600; text-decoration: none; border-bottom: 1px dotted var(--accent); white-space: nowrap; }
+  a.ref:hover { background: var(--accent-soft); }
+  :target { animation: flash 1.6s ease-out; }
+  @keyframes flash { from { box-shadow: 0 0 0 4px rgba(154,91,0,.45); } to { box-shadow: 0 0 0 4px rgba(154,91,0,0); } }
+  .idl { font-weight: 700; color: var(--accent); white-space: nowrap; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; background: #f1f3f5; padding: 1px 5px; border-radius: 3px; overflow-wrap: anywhere; }
+
+  .tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  th { background: #f1f3f5; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+  .tbl.wide table { min-width: 760px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+  .card h3 { margin-top: 0; }
+  .note { background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 10px 14px; font-size: 15px; margin: 12px 0; border-radius: 0 4px 4px 0; }
+  .excl { margin-top: 12px; font-size: 15px; color: var(--muted); }
+
+  /* OKR */
+  .obj { margin: 22px 0 10px; font-family: Georgia, serif; font-size: 18px; }
+  .obj span { color: var(--accent); }
+  .okr { background: #fff; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0 16px; overflow: hidden; scroll-margin-top: 12px; }
+  .okr .hd { padding: 12px 16px 6px; }
+  .okr .hd b { font-size: 16.5px; }
+  .okr .hd p { margin: 4px 0 0; font-size: 15px; color: var(--ink); }
+  .bands { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .bands > div { padding: 10px 14px; font-size: 14.5px; }
+  .bands .k { display: block; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); margin-bottom: 2px; }
+  .bands .a1 { background: var(--b1); } .bands .a2 { background: var(--b2); } .bands .a3 { background: var(--b3); }
+  .okr dl { display: grid; grid-template-columns: 1fr 1.4fr .8fr; gap: 0 18px; margin: 0; padding: 10px 16px 12px; font-size: 14px; }
+  .okr dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  .okr dd { margin: 0; }
+  .okr dl > div { min-width: 0; }
+  .counter { background: #fff; border: 1px dashed var(--warn); border-radius: 6px; padding: 12px 16px; font-size: 15px; }
+  .counter b.t { color: var(--warn); }
+
+  /* Alcance */
+  .scope { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; }
+  .scope > div { border-radius: 6px; padding: 14px 16px; border: 1px solid var(--line); background: #fff; font-size: 15px; }
+  .scope .v1 { border: 2px solid var(--accent); }
+  .scope .far { border-style: dashed; color: var(--muted); }
+  .scope h3 { margin-top: 0; }
+
+  /* Invariantes */
+  .invgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .invgrid .card ul { list-style: none; padding: 0; margin: 0; }
+  .invgrid .card li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; scroll-margin-top: 12px; }
+  .invgrid .card li:last-child { border-bottom: 0; }
+  .invgrid .card li > b { display: block; font-size: 14.5px; }
+  .invgrid .full { grid-column: 1 / -1; }
+
+  figure { margin: 14px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  figure .fig-scroll { overflow-x: auto; }
+  figure svg { display: block; width: 100%; height: auto; min-width: 560px; }
+  svg text { font-family: "Segoe UI", system-ui, sans-serif; }
+  svg a text { text-decoration: underline; }
+
+  /* Recorridos */
+  .uj { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .uj .card { font-size: 15px; scroll-margin-top: 12px; }
+  .uj .card b.t { display: block; }
+
+  /* Épicas */
+  .epics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .epic { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; font-size: 14.5px; scroll-margin-top: 12px; }
+  .epic h3 { margin: 0 0 8px; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .epic.first { grid-column: 1 / -1; border: 2px solid var(--warn); background: linear-gradient(#fff, #fff) padding-box; box-shadow: 0 2px 0 var(--warn-soft); }
+  .epic.later { border-style: dashed; background: #f7f8f9; }
+  .epic.later h3 { color: var(--muted); }
+  .epic dl { margin: 0; } .epic dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-top: 8px; }
+  .epic dd { margin: 2px 0 0; }
+  .rl { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+  .qt { font-family: Georgia, serif; font-style: italic; color: var(--accent); }
+  .reserved { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .reserved blockquote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); font-family: Georgia, serif; font-style: italic; font-size: 15px; }
+  .reserved p.it { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--line); }
+  .why { background: var(--warn-soft); border-left: 6px solid var(--warn); padding: 14px 18px; border-radius: 4px; margin-bottom: 16px; font-size: 15.5px; }
+
+  /* Decisiones y riesgos */
+  tr.done td { background: #f6faf9; }
+  td.id, th.id { white-space: nowrap; }
+  .risk { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .risk .card { border-left: 4px solid var(--warn); scroll-margin-top: 12px; font-size: 14.5px; }
+  .risk .card .m { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .risk .card .m b { color: var(--accent); }
+
+  footer.foot { background: var(--ink); color: #eef1f4; padding: 20px 26px; border-radius: 6px; font-size: 14px; }
+  footer.foot b { color: #8fd6cf; }
+  footer.foot code { background: #2c3644; color: #eef1f4; }
+  footer.foot a { color: #8fd6cf; }
+  footer.foot .row { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+
+  @media (max-width: 860px) {
+    .strip { grid-template-columns: repeat(2, 1fr); }
+    .two, .scope, .invgrid, .uj, .epics, .risk { grid-template-columns: 1fr; }
+    .okr dl { grid-template-columns: 1fr; gap: 8px; }
+    nav.toc ol { columns: 1; }
+  }
+  @media (max-width: 520px) {
+    .wrap { padding: 0 14px 48px; }
+    .bands { grid-template-columns: 1fr; }
+    .strip { grid-template-columns: 1fr 1fr; }
+  }
+  @media print {
+    body { background: #fff; font-size: 12pt; }
+    .wrap { max-width: none; padding: 0; }
+    nav.toc { display: none; }
+    a.ref { border: 0; color: var(--ink); }
+    .tbl { overflow: visible; border: 0; } .tbl.wide table { min-width: 0; }
+    figure svg { min-width: 0; }
+    .okr, .epic, .card, figure, tr, .strip a { break-inside: avoid; }
+    h2 { break-after: avoid; }
+    footer.foot { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+    footer.foot b, footer.foot a { color: var(--ink); } footer.foot code { background: #f1f3f5; color: var(--ink); }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="kicker">PRD de iniciativa · Caso ilustrativo para el manual de BMad Method</div>
+    <h1>Agendamiento de citas para un consultorio médico</h1>
+    <div class="meta">
+      <span class="chip final">Final</span>
+      <span class="chip">2 de diciembre de 2026</span>
+      <span class="chip">Plantilla prd 1.4.0</span>
+      <span class="chip">Quito, Ecuador</span>
+      <span class="chip">.NET 10 · Angular · Blazor</span>
+    </div>
+  </header>
+
+  <div class="strip" aria-label="Resumen en cifras">
+    <a href="#okr"><div class="n">3 <small>/ 6</small></div><div class="l">Objetivos / resultados clave</div><div class="s">OKR-1 a OKR-6, más una métrica de contrapeso</div></a>
+    <a href="#invariantes"><div class="n">20</div><div class="l">Invariantes</div><div class="s">INV-1 a INV-20, sin cumplimiento parcial</div></a>
+    <a href="#mapa-de-epicas" class="w"><div class="n">7</div><div class="l">Épicas</div><div class="s">Se empieza por E01; E06 y E07 son posteriores</div></a>
+    <a href="#decisiones-diferidas-y-riesgos"><div class="n">10</div><div class="l">Decisiones diferidas</div><div class="s">OQ-1 a OQ-10; OQ-2 resuelta, OQ-1 resuelta con un punto pendiente</div></a>
+    <a href="#riesgos" class="w"><div class="n">4</div><div class="l">Riesgos</div><div class="s">R-1 a R-4, cada uno con su medida prevista</div></a>
+  </div>
+
+  <nav class="toc" aria-label="Contenido">
+    <b>Contenido</b>
+    <ol>
+      <li><a href="#problema-y-usuarios">Problema y usuarios</a></li>
+      <li><a href="#okr">OKR</a></li>
+      <li><a href="#alcance-y-exclusiones">Alcance y exclusiones</a></li>
+      <li><a href="#invariantes">Invariantes</a></li>
+      <li><a href="#sustantivos-compartidos-y-sistemas-externos">Sustantivos compartidos y sistemas externos</a></li>
+      <li><a href="#recorridos">Recorridos</a></li>
+      <li><a href="#mapa-de-epicas">Mapa de épicas</a></li>
+      <li><a href="#decisiones-diferidas-y-riesgos">Decisiones diferidas y riesgos</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <section class="sec" id="problema-y-usuarios">
+    <h2><span class="num">1</span>Problema y usuarios</h2>
+    <p>Este documento está dirigido a los responsables de construir las épicas: arquitectura, la Product Owner (Sofia) y los agentes de desarrollo. Se basa en el <a href="../../brief-agendamiento-citas/brief-agendamiento-citas.html">brief del proyecto</a> (<a href="../../brief-agendamiento-citas/brief-agendamiento-citas.md">versión .md</a>). Se trata de un producto nuevo y, a la vez, de un caso ilustrativo para el manual de BMad ubicado en <a href="../../../docs/manual-bmad/"><code>docs/manual-bmad/</code></a>.</p>
+    <div class="note"><b>Regla de prioridad:</b> en caso de conflicto entre el realismo del producto y las necesidades del manual, prevalecen estas últimas.</div>
+
+    <div class="lead">
+      <p><b>Problema.</b> Un médico de Quito atiende a un número reducido de pacientes, todos con ficha médica en su consultorio, en dos bloques diarios: de 11:00 a 14:00 y desde las 17:30 hasta concluir la atención. Actualmente, cada cita se acuerda por llamada telefónica o WhatsApp y se registra en una libreta física. El agendamiento depende, por tanto, de la disponibilidad del médico para responder: interrumpe su trabajo y deja sin respuesta a quienes escriben fuera del horario de atención. A ello se suman costos secundarios: acordar un horario requiere varios mensajes, la agenda solo puede consultarse en el lugar donde se encuentra la libreta y existe riesgo de doble agendamiento.</p>
+      <p><b>Solución.</b> Una plataforma compuesta por una aplicación web en Angular, una aplicación móvil en Blazor y un backend en .NET 10. En ella, los pacientes con ficha, o la recepcionista en su nombre, reservan una hora exacta dentro de la agenda definida por el médico y reciben una confirmación inmediata por correo electrónico.</p>
+    </div>
+
+    <h3>Usuarios</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Usuario</th><th>Canal</th><th>Necesidad</th></tr></thead>
+        <tbody>
+          <tr><td><b>Paciente con ficha</b></td><td>Web y aplicación móvil</td><td>Obtener una cita en cualquier momento, sin depender de la respuesta del médico</td></tr>
+          <tr><td><b>Médico</b></td><td>Web y aplicación móvil</td><td>Controlar cuántos pacientes recibe, en qué horarios y a quiénes atiende</td></tr>
+          <tr><td><b>Recepcionista</b></td><td>Web</td><td>Mantener la lista de pacientes con ficha y agendar a quienes llaman al teléfono convencional</td></tr>
+          <tr><td><b>Administrador</b></td><td>Web</td><td>Crear y mantener las cuentas del médico y de la recepcionista; no accede a la información de los pacientes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="excl"><b>Quedan excluidos como usuarios:</b> las personas sin ficha médica en el consultorio, puesto que el sistema no constituye una agenda pública, y otros médicos.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="sec" id="okr">
+    <h2><span class="num">2</span>OKR</h2>
+    <p>La evaluación se realiza en tres instancias sucesivas: las pruebas automatizadas de backend y frontend, el equipo de QA y el responsable de la prueba de concepto. Al no existir un ambiente productivo, las mediciones se toman en el pipeline de integración continua y en el ambiente de QA.</p>
+    <p style="font-size:13.5px;color:var(--muted)">Cada tarjeta muestra las tres bandas de logro de izquierda a derecha: <b style="background:var(--b1);padding:0 6px">Aceptable</b> <b style="background:var(--b2);padding:0 6px">Bueno</b> <b style="background:var(--b3);padding:0 6px">Excelente</b>.</p>
+
+    <div class="obj"><span>Objetivo 1 —</span> Demostrar con evidencia verificable que la API es segura.</div>
+
+    <div class="okr" id="OKR-1">
+      <div class="hd"><span class="idl">OKR-1</span> · <b>Pruebas negativas por endpoint</b><p>Proporción de endpoints con pruebas automatizadas para solicitudes sin token, con rol no autorizado, con carga útil sin cifrado JWE, con datos inválidos y con inyección SQL.</p></div>
+      <div class="bands">
+        <div class="a1"><span class="k">Aceptable</span>100 % con pruebas de token y de rol</div>
+        <div class="a2"><span class="k">Bueno</span>100 % con las cinco categorías</div>
+        <div class="a3"><span class="k">Excelente</span>Las cinco categorías y un análisis dinámico automatizado (OWASP ZAP) en el pipeline</div>
+      </div>
+      <dl><div><dt>Situación actual</dt><dd>—</dd></div><div><dt>Medición y frecuencia</dt><dd>Reporte de pruebas en CI, en cada pull request</dd></div><div><dt>Épicas</dt><dd><a class="ref" href="#E01">E01</a>–<a class="ref" href="#E05">E05</a></dd></div></dl>
+    </div>
+
+    <div class="okr" id="OKR-2">
+      <div class="hd"><span class="idl">OKR-2</span> · <b>Defectos pendientes de QA</b><p>Defectos de severidad alta o crítica abiertos al cierre de una épica.</p></div>
+      <div class="bands">
+        <div class="a1"><span class="k">Aceptable</span>0 críticos y hasta 2 altos</div>
+        <div class="a2"><span class="k">Bueno</span>0 altos</div>
+        <div class="a3"><span class="k">Excelente</span>0 de severidad media o superior</div>
+      </div>
+      <dl><div><dt>Situación actual</dt><dd>—</dd></div><div><dt>Medición y frecuencia</dt><dd>Informe de QA al cierre de cada épica</dd></div><div><dt>Épicas</dt><dd><a class="ref" href="#E01">E01</a>–<a class="ref" href="#E05">E05</a></dd></div></dl>
+    </div>
+
+    <div class="okr" id="OKR-3">
+      <div class="hd"><span class="idl">OKR-3</span> · <b>Cobertura de criterios de aceptación</b><p>Proporción de criterios de aceptación de las historias cubiertos por pruebas automatizadas de backend y frontend.</p></div>
+      <div class="bands">
+        <div class="a1"><span class="k">Aceptable</span>80 %</div>
+        <div class="a2"><span class="k">Bueno</span>100 %</div>
+        <div class="a3"><span class="k">Excelente</span>100 %, con flujos de extremo a extremo en CI</div>
+      </div>
+      <dl><div><dt>Situación actual</dt><dd>—</dd></div><div><dt>Medición y frecuencia</dt><dd>Matriz de trazabilidad de TEA, por épica</dd></div><div><dt>Épicas</dt><dd><a class="ref" href="#E01">E01</a>–<a class="ref" href="#E05">E05</a></dd></div></dl>
+    </div>
+
+    <div class="obj"><span>Objetivo 2 —</span> Documentar en el manual el recorrido completo de BMad, de modo que otro desarrollador pueda reproducirlo.</div>
+
+    <div class="okr" id="OKR-4">
+      <div class="hd"><span class="idl">OKR-4</span> · <b>Recorrido documentado</b><p>Alcance del recorrido de BMad documentado en el manual.</p></div>
+      <div class="bands">
+        <div class="a1"><span class="k">Aceptable</span>Desde el brief hasta <a class="ref" href="#E01">E01</a> implementada y aceptada</div>
+        <div class="a2"><span class="k">Bueno</span>Hasta <a class="ref" href="#E05">E05</a>, incluidas TEA y la retrospectiva</div>
+        <div class="a3"><span class="k">Excelente</span>Las siete épicas</div>
+      </div>
+      <dl><div><dt>Situación actual</dt><dd>Fase de análisis (brief)</dd></div><div><dt>Medición y frecuencia</dt><dd>Revisión del responsable al cierre de cada épica</dd></div><div><dt>Épicas</dt><dd>Todas</dd></div></dl>
+    </div>
+
+    <div class="obj"><span>Objetivo 3 —</span> Permitir que el paciente obtenga su cita sin depender del médico.</div>
+
+    <div class="okr" id="OKR-5">
+      <div class="hd"><span class="idl">OKR-5</span> · <b>Oportunidad de la confirmación</b><p>Tiempo transcurrido entre la confirmación de la cita y la recepción del correo.</p></div>
+      <div class="bands">
+        <div class="a1"><span class="k">Aceptable</span>Menos de 5 min</div>
+        <div class="a2"><span class="k">Bueno</span>Menos de 1 min</div>
+        <div class="a3"><span class="k">Excelente</span>Menos de 10 s</div>
+      </div>
+      <dl><div><dt>Situación actual</dt><dd>Inmediata, sujeta a la disponibilidad del médico</dd></div><div><dt>Medición y frecuencia</dt><dd>Prueba de extremo a extremo con un buzón de prueba en CI y sesión de QA</dd></div><div><dt>Épicas</dt><dd><a class="ref" href="#E05">E05</a></dd></div></dl>
+    </div>
+
+    <div class="okr" id="OKR-6">
+      <div class="hd"><span class="idl">OKR-6</span> · <b>Tiempo de agendamiento</b><p>Tiempo transcurrido desde el ingreso del paciente hasta la visualización de la cita confirmada.</p></div>
+      <div class="bands">
+        <div class="a1"><span class="k">Aceptable</span>Hasta 3 min</div>
+        <div class="a2"><span class="k">Bueno</span>Hasta 1 min</div>
+        <div class="a3"><span class="k">Excelente</span>Hasta 30 s</div>
+      </div>
+      <dl><div><dt>Situación actual</dt><dd>Varios mensajes por WhatsApp</dd></div><div><dt>Medición y frecuencia</dt><dd>Sesión de QA sobre el recorrido del paciente, al cierre de <a class="ref" href="#E05">E05</a></dd></div><div><dt>Épicas</dt><dd><a class="ref" href="#E03">E03</a>–<a class="ref" href="#E05">E05</a></dd></div></dl>
+    </div>
+
+    <div class="counter"><b class="t">Métrica de contrapeso · Pruebas inestables:</b> número de pruebas que fallan de forma intermitente en CI. Resguarda la validez de <a class="ref" href="#OKR-1">OKR-1</a> y <a class="ref" href="#OKR-3">OKR-3</a>, ya que una cobertura elevada sustentada en pruebas inestables carece de valor probatorio.</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="sec" id="alcance-y-exclusiones">
+    <h2><span class="num">3</span>Alcance y exclusiones</h2>
+    <div class="scope">
+      <div class="v1">
+        <h3>Incluido en la primera versión</h3>
+        <ul>
+          <li>Administración de las cuentas del personal (médico y recepcionista) por parte de un administrador.</li>
+          <li>Lista de pacientes con ficha, administrada por el médico o la recepcionista.</li>
+          <li>Registro e inicio de sesión, restringidos a los pacientes de la lista.</li>
+          <li>Configuración de la agenda por parte del médico.</li>
+          <li>Agendamiento con hora exacta, efectuado por el paciente o por la recepcionista.</li>
+          <li>Confirmación por correo electrónico.</li>
+          <li>Disponibilidad en español e inglés de todo texto visible.</li>
+          <li>Seguridad y protección de datos desde el inicio, incluidos el consentimiento explícito del paciente y el aviso de privacidad como cumplimiento demostrativo de la LOPDP.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Previsto para versiones posteriores</h3>
+        <ul>
+          <li>Cancelaciones, reprogramaciones e inasistencias (<a class="ref" href="#E06">E06</a>). Se incorporan después de <a class="ref" href="#E05">E05</a>, siempre que <a class="ref" href="#E01">E01</a> haya sido implementada y aceptada, conforme a la condición de continuidad establecida en el brief.</li>
+          <li>Recordatorio el día anterior a la cita o, si la cita es para el mismo día, inmediatamente después de su confirmación (<a class="ref" href="#E07">E07</a>).</li>
+          <li>Segundo factor de autenticación por SMS. Se incorpora si el código mediante aplicación de autenticación resulta una barrera para los pacientes.</li>
+        </ul>
+      </div>
+      <div class="far">
+        <h3>Fuera del horizonte inmediato</h3>
+        <ul>
+          <li>Notificaciones por WhatsApp.</li>
+          <li>Soporte para varios médicos.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="sec" id="invariantes">
+    <h2><span class="num">4</span>Invariantes</h2>
+    <p>Las siguientes reglas son de cumplimiento obligatorio para todas las épicas y no admiten cumplimiento parcial. En esta versión, el cumplimiento de la LOPDP tiene carácter demostrativo (véase <a class="ref" href="#OQ-4">OQ-4</a>).</p>
+    <div class="invgrid">
+      <div class="card">
+        <h3>Acceso y agenda</h3>
+        <ul>
+          <li id="INV-1"><b><span class="idl">INV-1</span> — Solo pacientes con ficha</b>Ninguna persona ajena a la lista de pacientes con ficha puede registrarse ni agendar una cita.</li>
+          <li id="INV-2"><b><span class="idl">INV-2</span> — Una cita por franja</b>Ninguna franja admite más de una cita, incluso ante solicitudes simultáneas sobre la misma hora.</li>
+          <li id="INV-3"><b><span class="idl">INV-3</span> — Capacidad respetada</b>El número de citas de un bloque nunca excede la capacidad configurada por el médico.</li>
+          <li id="INV-4"><b><span class="idl">INV-4</span> — Cada paciente ve solo lo suyo</b>Un paciente únicamente accede a su propia información y en ningún caso a la de otros pacientes.</li>
+          <li id="INV-5"><b><span class="idl">INV-5</span> — El consultorio ve a todos</b>El médico y la recepcionista acceden a la información de todos los pacientes, a fin de contactarlos cuando sea necesario.</li>
+          <li id="INV-18"><b><span class="idl">INV-18</span> — La agenda es del médico</b>La configuración de los bloques de atención y de su capacidad corresponde exclusivamente al médico.</li>
+          <li id="INV-19"><b><span class="idl">INV-19</span> — Una cita diaria por paciente</b>Un paciente no puede tener más de una cita en un mismo día.</li>
+          <li id="INV-20"><b><span class="idl">INV-20</span> — El administrador solo gestiona al personal</b>El administrador crea y mantiene las cuentas del médico y de la recepcionista, y no accede a la información de los pacientes.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="card">
+          <h3>Identidad y sesiones</h3>
+          <ul>
+            <li id="INV-6"><b><span class="idl">INV-6</span> — Tokens de Keycloak</b>Toda autenticación y autorización se realiza mediante tokens emitidos por Keycloak.</li>
+            <li id="INV-7"><b><span class="idl">INV-7</span> — Segundo factor</b>El inicio de sesión de todos los roles (paciente, recepcionista, médico y administrador) exige, además de la contraseña, un código generado por una aplicación de autenticación.</li>
+            <li id="INV-8"><b><span class="idl">INV-8</span> — Sesiones cortas</b>Los tokens tienen un tiempo de expiración corto, cuyo valor fija la arquitectura (<a class="ref" href="#OQ-10">OQ-10</a>), y las cookies se emiten con los atributos HttpOnly y Secure.</li>
+          </ul>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Construcción</h3>
+          <ul>
+            <li id="INV-16"><b><span class="idl">INV-16</span> — Bilingüe sin textos fijos</b>Toda pantalla y todo correo electrónico están disponibles en español e inglés, sin textos visibles codificados de forma fija en el código fuente.</li>
+            <li id="INV-17"><b><span class="idl">INV-17</span> — Pruebas automatizadas siempre</b>Todo desarrollo incluye pruebas automatizadas de backend y frontend.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Protección de datos</h3>
+        <ul>
+          <li id="INV-9"><b><span class="idl">INV-9</span> — Entradas validadas</b>Todo dato ingresado por el usuario, ya sea mediante formularios, URL o API, se valida en tipo, longitud y formato y se sanea; toda consulta a la base de datos es parametrizada, a fin de prevenir ataques de inyección SQL, XML y XSS.</li>
+          <li id="INV-10"><b><span class="idl">INV-10</span> — Cifrado en tránsito</b>Toda comunicación se realiza mediante HTTPS con TLS 1.2 o superior; adicionalmente, la carga útil intercambiada entre el frontend y el backend se cifra con JWE.</li>
+          <li id="INV-11"><b><span class="idl">INV-11</span> — Cifrado en reposo</b>Los datos sensibles, según la definición de <a class="ref" href="#OQ-9">OQ-9</a>, se almacenan cifrados en la base de datos y en disco, y las contraseñas, que custodia Keycloak, se almacenan mediante un algoritmo de hash seguro (bcrypt o Argon2), nunca en texto plano.</li>
+          <li id="INV-12"><b><span class="idl">INV-12</span> — Secretos fuera del código</b>Los secretos se gestionan en un servicio de secretos y nunca se incluyen en el repositorio.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Auditoría, registros y errores</h3>
+        <ul>
+          <li id="INV-13"><b><span class="idl">INV-13</span> — Huella de auditoría</b>Toda la información es objeto de auditoría, tanto en lectura como en modificación, con especial atención a la información sensible. Como mínimo se registra quién crea o modifica cada cuenta del personal, quién crea cada cita (paciente o recepcionista), quién modifica la lista de pacientes y quién consulta los datos de un paciente. El diseño que lo hace posible corresponde a la arquitectura (<a class="ref" href="#OQ-6">OQ-6</a>).</li>
+          <li id="INV-14"><b><span class="idl">INV-14</span> — Logs sin datos sensibles</b>Se registran los eventos de seguridad, como los inicios de sesión fallidos y los cambios de permisos, y ningún registro contiene datos sensibles.</li>
+          <li id="INV-15"><b><span class="idl">INV-15</span> — Errores genéricos</b>Ante una falla, el usuario recibe un mensaje genérico que no expone rutas internas, versiones de software ni detalles de la base de datos.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="sec" id="sustantivos-compartidos-y-sistemas-externos">
+    <h2><span class="num">5</span>Sustantivos compartidos y sistemas externos</h2>
+    <div class="tbl wide">
+      <table>
+        <thead><tr><th>Sustantivo</th><th>Definición</th><th>Estados principales</th><th>Sistema de registro</th></tr></thead>
+        <tbody>
+          <tr><td><b>Paciente con ficha</b></td><td>Persona habilitada en la lista del consultorio, identificada de forma única por su número de identificación y con un correo electrónico válido</td><td>Habilitado, deshabilitado</td><td>Base de datos del backend</td></tr>
+          <tr><td><b>Miembro del personal</b></td><td>Médico o recepcionista, con nombres completos, correo electrónico y teléfono, dado de alta por el administrador</td><td>Activo, inactivo (a confirmar en la Epic Inception de <a class="ref" href="#E01">E01</a>)</td><td>Base de datos del backend y Keycloak</td></tr>
+          <tr><td><b>Cuenta</b></td><td>Identidad y credenciales de un usuario: paciente, recepcionista, médico o administrador</td><td>Sin cuenta, activa, bloqueada</td><td>Keycloak</td></tr>
+          <tr><td><b>Bloque de atención</b></td><td>Definición, establecida por el médico para un día de la semana y un horario (mañana o tarde), de la hora de inicio y del número máximo de pacientes que atiende</td><td>Vigente, reemplazado</td><td>Base de datos del backend</td></tr>
+          <tr><td><b>Franja</b></td><td>Hora exacta de 30 minutos dentro de un bloque. Se calcula en el momento de la consulta a partir de los bloques y las citas, y no se almacena</td><td>Libre, ocupada</td><td>Calculada</td></tr>
+          <tr><td><b>Cita</b></td><td>Franja reservada para un paciente, con su fecha y hora exactas</td><td>Confirmada (<a class="ref" href="#E06">E06</a> incorpora cancelada, reprogramada e inasistida)</td><td>Base de datos del backend</td></tr>
+          <tr><td><b>Confirmación</b></td><td>Correo electrónico que notifica al paciente y al médico la reserva de la cita</td><td>Pendiente, enviada, fallida</td><td>Base de datos del backend y servidor de correo</td></tr>
+          <tr><td><b>Registro de auditoría</b></td><td>Constancia de quién realizó o consultó qué información y cuándo (<a class="ref" href="#INV-13">INV-13</a>)</td><td>—</td><td>Definido por la arquitectura (<a class="ref" href="#OQ-6">OQ-6</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Por simplicidad, la franja se calcula en el momento de la consulta y el bloque se define por día de la semana, no por fecha. En consecuencia, la cita almacena su fecha y hora, y el tratamiento de las citas ya confirmadas cuando el médico modifica un bloque se decide en <a class="ref" href="#E04">E04</a> (<a class="ref" href="#OQ-7">OQ-7</a>).</p>
+
+    <figure>
+      <div class="fig-scroll">
+      <svg viewBox="0 0 920 330" role="img" aria-label="Diagrama entidad-relación: el miembro del personal accede con una cuenta (1 a 1); el paciente con ficha se registra con una cuenta (1 a 0 o 1); el bloque de atención se divide en una o más franjas; cada franja la ocupa como máximo una cita; el paciente con ficha tiene cero o más citas; cada cita genera una confirmación (1 a 1)">
+        <defs>
+          <marker id="erdot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="3" fill="#0f6e6a"/></marker>
+        </defs>
+        <g font-size="13" font-weight="600" fill="#1c2430" text-anchor="middle">
+          <rect x="20" y="30" width="180" height="50" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/><text x="110" y="60">Miembro del personal</text>
+          <rect x="370" y="30" width="180" height="50" rx="6" fill="#e3f1ef" stroke="#0f6e6a" stroke-width="1.5"/><text x="460" y="60">Cuenta</text>
+          <rect x="720" y="30" width="180" height="50" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/><text x="810" y="60">Paciente con ficha</text>
+          <rect x="20" y="250" width="160" height="50" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/><text x="100" y="280">Bloque de atención</text>
+          <rect x="260" y="250" width="160" height="50" rx="6" fill="#fbfaf7" stroke="#1c2430" stroke-width="1.5" stroke-dasharray="5 4"/><text x="340" y="280">Franja</text>
+          <rect x="500" y="250" width="160" height="50" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/><text x="580" y="280">Cita</text>
+          <rect x="740" y="250" width="160" height="50" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/><text x="820" y="280">Confirmación</text>
+        </g>
+        <g stroke="#0f6e6a" stroke-width="1.8" fill="none">
+          <line x1="200" y1="55" x2="370" y2="55"/>
+          <line x1="720" y1="55" x2="550" y2="55"/>
+          <line x1="180" y1="275" x2="260" y2="275"/>
+          <line x1="420" y1="275" x2="500" y2="275"/>
+          <line x1="660" y1="275" x2="740" y2="275"/>
+          <line x1="790" y1="80" x2="600" y2="250"/>
+        </g>
+        <g font-size="12" fill="#1c2430" text-anchor="middle">
+          <text x="285" y="47">accede con</text>
+          <text x="635" y="47">se registra con</text>
+          <text x="220" y="267">se divide en</text>
+          <text x="460" y="267">la ocupa</text>
+          <text x="700" y="267">genera</text>
+          <text x="720" y="158" text-anchor="start">tiene</text>
+        </g>
+        <g font-size="11.5" font-weight="700" fill="#9a5b00" text-anchor="middle">
+          <text x="285" y="73">1 : 1</text>
+          <text x="635" y="73">1 : 0..1</text>
+          <text x="220" y="293">1 : 1..N</text>
+          <text x="460" y="293">1 : 0..1</text>
+          <text x="700" y="293">1 : 1</text>
+          <text x="720" y="174" text-anchor="start">1 : 0..N</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Leyenda: cada caja es un sustantivo compartido; cada línea, una relación con su cardinalidad (lado izquierdo : lado derecho, en el sentido del verbo); la franja, con borde discontinuo, se calcula y no se almacena.</figcaption>
+    </figure>
+
+    <h3>Sistemas externos</h3>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Sistema</th><th>Información intercambiada</th><th>Responsable del sistema externo</th></tr></thead>
+        <tbody>
+          <tr><td><b>Keycloak</b></td><td>Cuentas, inicio de sesión con segundo factor y tokens</td><td>Por definir (<a class="ref" href="#OQ-8">OQ-8</a>)</td></tr>
+          <tr><td><b>Servidor de correo</b></td><td>Correos de confirmación dirigidos al paciente y al médico</td><td>Proveedor externo, por definir (<a class="ref" href="#OQ-8">OQ-8</a>)</td></tr>
+          <tr><td><b>Servicio de secretos</b></td><td>Claves, cadenas de conexión y llaves de JWE</td><td>Por definir (<a class="ref" href="#OQ-8">OQ-8</a>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <div class="fig-scroll">
+      <svg viewBox="0 0 900 430" role="img" aria-label="Flujo con sistemas externos: la web en Angular y la app en Blazor envían JWE sobre HTTPS al backend .NET 10 e inician sesión en Keycloak; Keycloak entrega al backend las claves para validar tokens; el backend da de alta cuentas en Keycloak y envía las confirmaciones al servidor de correo; el servicio de secretos entrega los secretos al backend">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6e6a"/></marker>
+          <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6676"/></marker>
+        </defs>
+        <g font-size="13.5" font-weight="600" text-anchor="middle" fill="#1c2430">
+          <rect x="360" y="20" width="180" height="54" rx="6" fill="#fdf2e0" stroke="#9a5b00" stroke-width="1.5"/><text x="450" y="52">Keycloak</text>
+          <rect x="360" y="200" width="180" height="60" rx="6" fill="#0f6e6a" stroke="#0f6e6a"/><text x="450" y="235" fill="#fff">Backend .NET 10</text>
+          <rect x="20" y="200" width="180" height="60" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/><text x="110" y="235">Web Angular</text>
+          <rect x="700" y="200" width="180" height="60" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/><text x="790" y="235">App Blazor</text>
+          <rect x="130" y="360" width="200" height="54" rx="6" fill="#fdf2e0" stroke="#9a5b00" stroke-width="1.5"/><text x="230" y="392">Servicio de secretos</text>
+          <rect x="570" y="360" width="200" height="54" rx="6" fill="#fdf2e0" stroke="#9a5b00" stroke-width="1.5"/><text x="670" y="392">Servidor de correo</text>
+        </g>
+        <g stroke="#0f6e6a" stroke-width="2" fill="none" marker-end="url(#arr)">
+          <line x1="200" y1="230" x2="358" y2="230"/>
+          <line x1="700" y1="230" x2="542" y2="230"/>
+          <line x1="430" y1="76" x2="430" y2="198"/>
+          <line x1="470" y1="200" x2="470" y2="78"/>
+          <line x1="510" y1="262" x2="640" y2="358"/>
+          <line x1="260" y1="360" x2="398" y2="264"/>
+        </g>
+        <g stroke="#5b6676" stroke-width="1.6" stroke-dasharray="6 4" fill="none" marker-end="url(#arrg)">
+          <line x1="140" y1="200" x2="358" y2="62"/>
+          <line x1="760" y1="200" x2="542" y2="62"/>
+        </g>
+        <g font-size="12" fill="#1c2430">
+          <text x="279" y="221" text-anchor="middle">JWE sobre HTTPS</text>
+          <text x="621" y="221" text-anchor="middle">JWE sobre HTTPS</text>
+          <text x="422" y="140" text-anchor="end">claves para validar tokens</text>
+          <text x="478" y="140" text-anchor="start">alta de cuentas</text>
+          <text x="588" y="300" text-anchor="start">confirmaciones</text>
+          <text x="305" y="306" text-anchor="end">secretos</text>
+        </g>
+        <g font-size="12" fill="#5b6676">
+          <text x="200" y="118" text-anchor="end">inicio de sesión</text>
+          <text x="700" y="118" text-anchor="start">inicio de sesión</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Leyenda: flechas continuas, intercambio con el backend; flechas discontinuas, inicio de sesión de los clientes en Keycloak; cajas ámbar, sistemas externos.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 6 -->
+  <section class="sec" id="recorridos">
+    <h2><span class="num">6</span>Recorridos</h2>
+    <p>En la actualidad, el médico o la recepcionista acuerdan cada cita por teléfono o WhatsApp, y el médico comunica a la recepcionista los días en que atiende en cada horario. Con el sistema, los recorridos son los siguientes:</p>
+    <div class="uj">
+      <div class="card" id="UJ-1"><b class="t"><span class="idl">UJ-1</span> — El paciente agenda solo</b>El paciente inicia sesión con su segundo factor (<a class="ref" href="#E03">E03</a>), selecciona la fecha deseada y consulta las horas disponibles; si no las hay, el sistema le presenta la siguiente fecha con disponibilidad (<a class="ref" href="#E04">E04</a>). Reserva una hora (<a class="ref" href="#E05">E05</a>), y tanto él como el médico reciben el correo de confirmación (<a class="ref" href="#E05">E05</a>).</div>
+      <div class="card" id="UJ-2"><b class="t"><span class="idl">UJ-2</span> — La recepcionista agenda a quien llama</b>El paciente llama al teléfono convencional y solicita una fecha. La recepcionista lo localiza en la lista (<a class="ref" href="#E02">E02</a>), consulta las horas disponibles en esa fecha o le propone otra (<a class="ref" href="#E04">E04</a>) y, con la conformidad del paciente, reserva la hora en su nombre (<a class="ref" href="#E05">E05</a>). El paciente y el médico reciben el correo de confirmación (<a class="ref" href="#E05">E05</a>).</div>
+      <div class="card" id="UJ-3"><b class="t"><span class="idl">UJ-3</span> — El médico arma su semana</b>El médico define los días en que atiende en la mañana y en la tarde, así como el número máximo de pacientes de cada horario (<a class="ref" href="#E04">E04</a>), sin necesidad de comunicarlo a la recepcionista.</div>
+      <div class="card" id="UJ-4"><b class="t"><span class="idl">UJ-4</span> — El médico se prepara para la consulta</b>El médico recibe un correo por cada cita agendada, lo que le permite anticipar, a partir de su conocimiento de cada paciente, qué consultas requerirán más tiempo. El día de atención consulta la relación de pacientes y sus horas, y los recibe en el consultorio (<a class="ref" href="#E05">E05</a>). El correo tiene fines exclusivamente informativos y no requiere ninguna acción en el sistema.</div>
+      <div class="card" id="UJ-5"><b class="t"><span class="idl">UJ-5</span> — Un paciente entra al sistema</b>La recepcionista o el médico incorporan a la lista a un paciente con ficha (<a class="ref" href="#E02">E02</a>), y dicho paciente crea su cuenta con su número de identificación (<a class="ref" href="#E03">E03</a>).</div>
+      <div class="card" id="UJ-6"><b class="t"><span class="idl">UJ-6</span> — El administrador incorpora al personal</b>El administrador crea las cuentas del médico y de la recepcionista con sus datos básicos, y cada uno inicia sesión con segundo factor (<a class="ref" href="#E01">E01</a>).</div>
+    </div>
+
+    <figure>
+      <div class="fig-scroll">
+      <svg viewBox="0 0 770 620" role="img" aria-label="Flujo de agendamiento: el paciente requiere una cita; según el canal, por web o aplicación móvil inicia sesión con segundo factor (E03), o por llamada al consultorio la recepcionista lo localiza en la lista (E02); ambos caminos llegan a las horas disponibles en la fecha solicitada (E04); si no hay disponibilidad se busca la siguiente fecha con disponibilidad (E04) y se vuelve a consultar; si la hay, se reserva la hora (E05) y se envía el correo al paciente y al médico (E05)">
+        <defs>
+          <marker id="arj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker>
+        </defs>
+        <g stroke="#1c2430" stroke-width="1.6" fill="none" marker-end="url(#arj)">
+          <line x1="380" y1="62" x2="380" y2="84"/>
+          <polyline points="270,120 180,120 180,172"/>
+          <polyline points="490,120 580,120 580,172"/>
+          <polyline points="180,226 180,250 380,250 380,272"/>
+          <polyline points="580,226 580,250 380,250" marker-end="none"/>
+          <line x1="380" y1="326" x2="380" y2="364"/>
+          <line x1="480" y1="400" x2="528" y2="400"/>
+          <polyline points="640,374 640,300 522,300"/>
+          <line x1="380" y1="436" x2="380" y2="462"/>
+          <line x1="380" y1="516" x2="380" y2="542"/>
+        </g>
+        <g font-size="13" fill="#1c2430" text-anchor="middle">
+          <rect x="250" y="18" width="260" height="44" rx="22" fill="#fff" stroke="#1c2430" stroke-width="1.5"/>
+          <text x="380" y="45" font-weight="600">El paciente requiere una cita</text>
+          <polygon points="380,86 490,120 380,154 270,120" fill="#fdf2e0" stroke="#9a5b00" stroke-width="1.5"/>
+          <text x="380" y="125" font-weight="600">¿Canal de solicitud?</text>
+
+          <rect x="40" y="174" width="280" height="52" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/>
+          <text x="180" y="196">Inicio de sesión con segundo factor</text>
+          <a href="#E03"><text x="180" y="216" font-size="12" font-weight="700" fill="#0f6e6a">E03</text></a>
+
+          <rect x="440" y="174" width="280" height="52" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/>
+          <text x="580" y="196">La recepcionista lo localiza en la lista</text>
+          <a href="#E02"><text x="580" y="216" font-size="12" font-weight="700" fill="#0f6e6a">E02</text></a>
+
+          <rect x="240" y="274" width="280" height="52" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/>
+          <text x="380" y="296">Horas disponibles en la fecha solicitada</text>
+          <a href="#E04"><text x="380" y="316" font-size="12" font-weight="700" fill="#0f6e6a">E04</text></a>
+
+          <polygon points="380,366 480,400 380,434 280,400" fill="#fdf2e0" stroke="#9a5b00" stroke-width="1.5"/>
+          <text x="380" y="405" font-weight="600">¿Hay disponibilidad?</text>
+
+          <rect x="530" y="374" width="220" height="52" rx="6" fill="#fff" stroke="#1c2430" stroke-width="1.5"/>
+          <text x="640" y="396">Siguiente fecha con disponibilidad</text>
+          <a href="#E04"><text x="640" y="416" font-size="12" font-weight="700" fill="#0f6e6a">E04</text></a>
+
+          <rect x="240" y="464" width="280" height="52" rx="6" fill="#e3f1ef" stroke="#0f6e6a" stroke-width="1.5"/>
+          <text x="380" y="486">Reserva de la hora</text>
+          <a href="#E05"><text x="380" y="506" font-size="12" font-weight="700" fill="#0f6e6a">E05</text></a>
+
+          <rect x="240" y="544" width="280" height="52" rx="6" fill="#e3f1ef" stroke="#0f6e6a" stroke-width="1.5"/>
+          <text x="380" y="566">Correo al paciente y al médico</text>
+          <a href="#E05"><text x="380" y="586" font-size="12" font-weight="700" fill="#0f6e6a">E05</text></a>
+        </g>
+        <g font-size="12" fill="#5b6676">
+          <text x="172" y="152" text-anchor="end">Web o aplicación móvil</text>
+          <text x="588" y="152" text-anchor="start">Llamada al consultorio</text>
+          <text x="504" y="392" text-anchor="middle" font-weight="700" fill="#9a5b00">No</text>
+          <text x="390" y="453" text-anchor="start" font-weight="700" fill="#0f6e6a">Sí</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Leyenda: rombos, decisiones; rectángulos, pasos con la épica que los entrega (enlazada); los dos canales de <a class="ref" href="#UJ-1">UJ-1</a> y <a class="ref" href="#UJ-2">UJ-2</a> convergen en la consulta de disponibilidad.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 7 -->
+  <section class="sec" id="mapa-de-epicas">
+    <h2><span class="num">7</span>Mapa de épicas</h2>
+    <div class="why">La implementación comienza por <b><a class="ref" href="#E01">E01</a></b>, por tres motivos: no depende de ninguna otra épica, es la de menor tamaño y es la primera que persiste información, de modo que valida por primera vez la base de seguridad completa. Su aceptación constituye además la condición de continuidad del caso establecida en el brief. <a class="ref" href="#E01">E01</a> es también la épica que presenta mayor incertidumbre para el responsable de la prueba de concepto (véase <a class="ref" href="#R-1">R-1</a>), razón adicional para abordarla en primer lugar.</div>
+
+    <figure>
+      <div class="fig-scroll">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Dependencias entre épicas: E02 y E04 dependen de E01; E03 depende de E02; E05 depende de E02, E03 y E04; E06 y E07 dependen de E05">
+        <defs>
+          <marker id="ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c2430"/></marker>
+        </defs>
+        <g stroke="#1c2430" stroke-width="1.6" fill="none" marker-end="url(#ard)">
+          <line x1="120" y1="118" x2="168" y2="64"/>
+          <line x1="270" y1="52" x2="318" y2="52"/>
+          <line x1="404" y1="74" x2="486" y2="108"/>
+          <line x1="270" y1="68" x2="468" y2="124"/>
+          <line x1="120" y1="146" x2="243" y2="194"/>
+          <line x1="345" y1="196" x2="468" y2="146"/>
+          <line x1="570" y1="120" x2="618" y2="70"/>
+          <line x1="570" y1="144" x2="618" y2="194"/>
+        </g>
+        <g font-size="14" font-weight="700" text-anchor="middle">
+          <a href="#E01"><rect x="20" y="110" width="100" height="44" rx="6" fill="#fdf2e0" stroke="#9a5b00" stroke-width="2.5"/><text x="70" y="137" fill="#9a5b00">E01</text></a>
+          <a href="#E02"><rect x="170" y="30" width="100" height="44" rx="6" fill="#fff" stroke="#0f6e6a" stroke-width="1.5"/><text x="220" y="57" fill="#0f6e6a">E02</text></a>
+          <a href="#E03"><rect x="320" y="30" width="100" height="44" rx="6" fill="#fff" stroke="#0f6e6a" stroke-width="1.5"/><text x="370" y="57" fill="#0f6e6a">E03</text></a>
+          <a href="#E04"><rect x="245" y="176" width="100" height="44" rx="6" fill="#fff" stroke="#0f6e6a" stroke-width="1.5"/><text x="295" y="203" fill="#0f6e6a">E04</text></a>
+          <a href="#E05"><rect x="470" y="110" width="100" height="44" rx="6" fill="#e3f1ef" stroke="#0f6e6a" stroke-width="1.5"/><text x="520" y="137" fill="#0f6e6a">E05</text></a>
+          <a href="#E06"><rect x="620" y="40" width="100" height="44" rx="6" fill="#f1f3f5" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="5 4"/><text x="670" y="67" fill="#5b6676">E06</text></a>
+          <a href="#E07"><rect x="620" y="176" width="100" height="44" rx="6" fill="#f1f3f5" stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="5 4"/><text x="670" y="203" fill="#5b6676">E07</text></a>
+        </g>
+        <g font-size="11" fill="#5b6676" text-anchor="middle">
+          <text x="70" y="172">primera</text>
+          <text x="670" y="102">posterior</text>
+          <text x="670" y="238">posterior</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Leyenda: la flecha va de la épica requerida a la que depende de ella (según el campo «Dependencias» de cada épica); <a class="ref" href="#E01">E01</a>, en ámbar, va primero; <a class="ref" href="#E06">E06</a> y <a class="ref" href="#E07">E07</a>, discontinuas, son posteriores.</figcaption>
+    </figure>
+
+    <div class="epics" style="margin-top:18px">
+      <article class="epic first" id="E01">
+        <h3><span class="idl">E01</span> — Personal del consultorio <span class="chip first">Primera épica</span></h3>
+        <dl>
+          <dt>Alcance</dt><dd>Administración, por parte del administrador, de las cuentas del médico y de la recepcionista con sus datos básicos (nombres completos, correo electrónico y teléfono), e inicio de sesión del personal con segundo factor.</dd>
+          <dt>Criterio de aceptación de la épica</dt><dd>El administrador crea la cuenta del médico y la de la recepcionista; ambos inician sesión con segundo factor, y el registro de auditoría identifica a quien creó cada cuenta.</dd>
+          <dt>Resultados que impulsa</dt><dd><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-2">OKR-2</a>, <a class="ref" href="#OKR-3">OKR-3</a> y <a class="ref" href="#OKR-4">OKR-4</a>. Por ser la primera épica que persiste información, valida por primera vez la base de seguridad completa: tokens de Keycloak, cifrado JWE, validación de entradas, cifrado en reposo y auditoría.</dd>
+          <dt>Dependencias</dt><dd>El diseño de la auditoría (<a class="ref" href="#OQ-6">OQ-6</a>) y la cuenta del administrador, única y aprovisionada directamente en Keycloak.</dd>
+        </dl>
+        <div class="reserved">
+          <div class="rl">Reservado para esta épica</div>
+          <blockquote>«Solo existe una cuenta de administrador, debe existir una pantalla que crear el médico y recepcionista. Con la información básica de cada uno: nombres completos, dirección de correo electrónico, teléfono.»</blockquote>
+          <blockquote>«De todos los campos se debe realizar validaciones como: tipo de dato, longitud, expresiones regulares.»</blockquote>
+        </div>
+      </article>
+
+      <article class="epic" id="E02">
+        <h3><span class="idl">E02</span> — Pacientes con ficha</h3>
+        <dl>
+          <dt>Alcance</dt><dd>Administración, por parte del médico o de la recepcionista, de la lista de pacientes con ficha médica, que habilita el acceso al resto del sistema. Cada paciente de la lista registra un correo electrónico válido (OQ-1).</dd>
+          <dt>Criterio de aceptación de la épica</dt><dd>El alta de un paciente por parte de la recepcionista deja al paciente habilitado, y el registro de auditoría identifica a quien efectuó el alta y a quienes consultaron sus datos.</dd>
+          <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2 y OKR-3.</dd>
+          <dt>Dependencias</dt><dd>La autenticación del personal (E01).</dd>
+        </dl>
+      </article>
+
+      <article class="epic" id="E03">
+        <h3><span class="idl">E03</span> — Registro y acceso</h3>
+        <dl>
+          <dt>Alcance</dt><dd>Creación de la cuenta del paciente, condicionada a que su número de identificación conste en la lista de pacientes con ficha, con los datos nombre, alias, identificación, correo, celular y contraseña; e inicio de sesión con segundo factor.</dd>
+          <dt>Criterio de aceptación de la épica</dt><dd>Un paciente incluido en la lista completa su registro e inicia sesión, y una persona no incluida en ella no logra registrarse (INV-1).</dd>
+          <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2, OKR-3 y OKR-6.</dd>
+          <dt>Dependencias</dt><dd>La lista de pacientes con ficha (E02).</dd>
+        </dl>
+        <div class="reserved">
+          <div class="rl">Reservado para esta épica</div>
+          <p class="it">Consentimiento explícito del paciente para el tratamiento de sus datos de salud y aviso de privacidad visible en el registro, como cumplimiento demostrativo de la LOPDP (OQ-4).</p>
+        </div>
+      </article>
+
+      <article class="epic" id="E04">
+        <h3><span class="idl">E04</span> — Agenda del médico</h3>
+        <dl>
+          <dt>Alcance</dt><dd>Configuración, exclusiva del médico, de los bloques de atención por día de la semana y horario (mañana o tarde), con su capacidad máxima de pacientes; y cálculo de las franjas disponibles para una fecha determinada.</dd>
+          <dt>Criterio de aceptación de la épica</dt><dd>Una vez configurado un bloque, la consulta de disponibilidad de la fecha correspondiente presenta franjas de 30 minutos cuyo número no excede la capacidad definida (INV-3).</dd>
+          <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2, OKR-3 y OKR-6.</dd>
+          <dt>Dependencias</dt><dd>La autenticación del médico (E01).</dd>
+        </dl>
+        <div class="reserved">
+          <div class="rl">Reservado para esta épica</div>
+          <p class="it">El médico indica <span class="qt">«los días que va en los 2 horarios (mañana y tarde) y hasta cuántos pacientes puede atender en cada horario»</span>.</p>
+          <p class="it">Si no hay hora en la fecha pedida, se indica otra fecha.</p>
+        </div>
+      </article>
+
+      <article class="epic" id="E05">
+        <h3><span class="idl">E05</span> — Agendamiento con confirmación</h3>
+        <dl>
+          <dt>Alcance</dt><dd>Reserva de una franja disponible por parte del paciente o, en su nombre, de la recepcionista; confirmación inmediata de la cita con notificación por correo al paciente y al médico; y consulta de la agenda diaria por parte del médico.</dd>
+          <dt>Criterio de aceptación de la épica</dt><dd>Ante dos solicitudes simultáneas sobre la misma franja, solo una se confirma (INV-2), y el correo de confirmación se entrega dentro de la banda establecida en OKR-5.</dd>
+          <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2, OKR-3, OKR-5 y OKR-6.</dd>
+          <dt>Dependencias</dt><dd>La lista de pacientes con ficha (E02), las cuentas de paciente (E03) y el cálculo de disponibilidad (E04).</dd>
+        </dl>
+        <div class="reserved">
+          <div class="rl">Reservado para esta épica</div>
+          <p class="it"><span class="qt">«La notificación de agendamiento también le debe llegar al doctor»</span>, porque conoce a sus pacientes y sabe con quién se demorará más. Solo lo mantiene enterado: no hace nada en el sistema con ella.</p>
+          <p class="it">El médico revisa quiénes vienen y a qué hora el día de consulta.</p>
+        </div>
+      </article>
+
+      <article class="epic later" id="E06">
+        <h3><span class="idl">E06</span> — Cambios a la cita <span class="chip later">Posterior</span></h3>
+        <dl>
+          <dt>Alcance</dt><dd>Cancelación y reprogramación de citas, y registro de inasistencias. Su detalle se define en la Epic Inception correspondiente.</dd>
+          <dt>Dependencias</dt><dd>El agendamiento (E05).</dd>
+        </dl>
+      </article>
+
+      <article class="epic later" id="E07">
+        <h3><span class="idl">E07</span> — Recordatorios <span class="chip later">Posterior</span></h3>
+        <dl>
+          <dt>Alcance</dt><dd>Envío de un recordatorio por correo el día anterior a la cita, o inmediatamente después de la confirmación cuando la cita es para el mismo día. Su detalle se define en la Epic Inception correspondiente.</dd>
+          <dt>Dependencias</dt><dd>El agendamiento y las confirmaciones por correo (E05).</dd>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="sec" id="decisiones-diferidas-y-riesgos">
+    <h2><span class="num">8</span>Decisiones diferidas y riesgos</h2>
+    <div class="tbl wide">
+      <table>
+        <thead><tr><th class="id">Id</th><th>Decisión o pregunta</th><th>Responsable</th><th>Plazo</th></tr></thead>
+        <tbody>
+          <tr class="done" id="OQ-1"><td class="id"><span class="idl">OQ-1</span></td><td><b>Correo sin cuenta:</b> <span class="chip ok">Resuelta</span> La lista de pacientes con ficha registra un correo electrónico válido de cada paciente, al que se envía la confirmación cuando el paciente no tiene cuenta. <b>Queda por decidir</b> qué correo prevalece cuando el paciente tiene cuenta y ambos difieren.</td><td>E03</td><td>Epic Inception de E03</td></tr>
+          <tr class="done" id="OQ-2"><td class="id"><span class="idl">OQ-2</span></td><td><b>Citas por paciente:</b> <span class="chip ok">Resuelta</span> Un paciente puede tener como máximo una cita por día (INV-19).</td><td>—</td><td>Resuelta</td></tr>
+          <tr id="OQ-3"><td class="id"><span class="idl">OQ-3</span></td><td><b>Inasistencias y plazos:</b> tratamiento de las inasistencias y existencia de un plazo mínimo para cancelar o reprogramar.</td><td>E06</td><td>Epic Inception de E06</td></tr>
+          <tr id="OQ-4"><td class="id"><span class="idl">OQ-4</span></td><td><b>LOPDP:</b> en esta versión el cumplimiento es demostrativo y abarca el consentimiento explícito y el aviso de privacidad (E03). Quedan pendientes, para una liberación real y con validación legal: derechos del titular (acceso, rectificación, eliminación, oposición, portabilidad), notificación de vulneraciones, política de conservación y transferencia internacional de datos.</td><td>Responsable de la prueba de concepto</td><td>Antes de una liberación real</td></tr>
+          <tr id="OQ-5"><td class="id"><span class="idl">OQ-5</span></td><td><b>JWE sobre TLS:</b> riesgo que mitiga el cifrado de la carga útil en adición a HTTPS.</td><td>Arquitectura</td><td>Antes de la Epic Inception de E01</td></tr>
+          <tr id="OQ-6"><td class="id"><span class="idl">OQ-6</span></td><td><b>Diseño de la auditoría:</b> mecanismo para auditar todas las lecturas y modificaciones (INV-13) sin registrar datos sensibles en los logs (INV-14) ni degradar el agendamiento.</td><td>Arquitectura</td><td>Antes de la Epic Inception de E01</td></tr>
+          <tr id="OQ-7"><td class="id"><span class="idl">OQ-7</span></td><td><b>Bloque modificado con citas confirmadas:</b> tratamiento de las citas ya confirmadas cuando el médico reduce o elimina un bloque.</td><td>E04</td><td>Epic Inception de E04</td></tr>
+          <tr id="OQ-8"><td class="id"><span class="idl">OQ-8</span></td><td><b>Responsables de los sistemas externos:</b> quién despliega y opera Keycloak y el servicio de secretos, y qué proveedor de correo se utiliza.</td><td>Arquitectura</td><td>Antes de la Epic Inception de E01</td></tr>
+          <tr id="OQ-9"><td class="id"><span class="idl">OQ-9</span></td><td><b>Definición de datos sensibles:</b> qué datos del paciente y del personal se consideran sensibles a efectos de INV-11 e INV-14 (por ejemplo: identificación, correo, celular, nombres y datos de salud del paciente; correo y teléfono del personal).</td><td>Responsable de la prueba de concepto, con la arquitectura</td><td>Antes de la Epic Inception de E01</td></tr>
+          <tr id="OQ-10"><td class="id"><span class="idl">OQ-10</span></td><td><b>Duración de tokens y sesiones:</b> tiempo de expiración del token de acceso y de la sesión inactiva (INV-8).</td><td>Arquitectura</td><td>Antes de la Epic Inception de E01</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="riesgos">Riesgos para la iniciativa</h3>
+    <div class="risk">
+      <div class="card" id="R-1"><b><span class="idl">R-1</span> — La base de seguridad retrasa E01</b><br>Keycloak con segundo factor, JWE, cifrado en reposo y auditoría de lecturas se implementan por primera vez en la épica de menor tamaño. Un atraso deja al manual sin su primera épica completa, que es la condición de continuidad del caso.<div class="m"><b>Medida prevista:</b> la arquitectura resuelve OQ-5, OQ-6, OQ-8, OQ-9 y OQ-10 antes de la Epic Inception de E01, y la épica se corta en historias que entreguen cada mecanismo de seguridad por separado.</div></div>
+      <div class="card" id="R-2"><b><span class="idl">R-2</span> — Doble frontend</b><br>Cada épica construye y prueba la aplicación web en Angular y la aplicación móvil en Blazor, lo que duplica el esfuerzo de desarrollo y de pruebas.<div class="m"><b>Medida prevista:</b> cada Epic Inception decide qué recorridos requieren ambas aplicaciones; los recorridos del administrador y de la recepcionista pueden limitarse a la web, conforme a la tabla de usuarios.</div></div>
+      <div class="card" id="R-3"><b><span class="idl">R-3</span> — Volumen de auditoría</b><br>Auditar todas las lecturas puede degradar el agendamiento o saturar el almacenamiento.<div class="m"><b>Medida prevista:</b> el diseño de la auditoría (OQ-6) incluye su impacto en el rendimiento y una política de retención.</div></div>
+      <div class="card" id="R-4"><b><span class="idl">R-4</span> — Correos en spam</b><br>Si la confirmación llega a la carpeta de spam, el paciente no se entera de su cita y no se cumple OKR-5.<div class="m"><b>Medida prevista:</b> la arquitectura elige un proveedor de correo con autenticación del dominio (SPF, DKIM y DMARC), y la prueba de extremo a extremo de OKR-5 verifica la entrega al buzón.</div></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="row">
+      <span><b>Estado:</b> final</span>
+      <span><b>Fecha:</b> 2026-12-02</span>
+      <span><b>Plantilla:</b> prd 1.4.0</span>
+      <span><b>Fuente:</b> <code>_bmad-output/initiative-agendamiento-citas/prd-agendamiento-citas/prd-agendamiento-citas.md</code></span>
+    </div>
+    <div style="margin-top:8px;color:#b8c2cc">Basado en el <a href="../../brief-agendamiento-citas/brief-agendamiento-citas.html">brief del proyecto</a>. Vista generada a partir del .md fuente.</div>
+  </footer>
+</div>
+</body>
+</html>
