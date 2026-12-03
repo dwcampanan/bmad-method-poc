@@ -11,6 +11,10 @@ El caso de estudio es el sistema de agendamiento de citas de un consultorio méd
 | 1. Análisis | Mary (`/bmad-agent-analyst`) | Brief | [01-analisis-brief.md](01-analisis-brief.md) |
 | 2. Requerimientos | John (`/bmad-agent-pm`) | PRD de la iniciativa | [02-planificacion-prd.md](02-planificacion-prd.md) |
 
+## Guías transversales
+
+- [Cuándo usar TEA (Test Architect)](tea-cuando-usar.md): en qué momento del recorrido entra cada skill de pruebas y por qué en este proyecto es obligatorio.
+
 ## Problemas conocidos
 
 - **La iniciativa activa es local a cada máquina.** `core.active_initiative` vive en `_bmad/custom/config.user.toml`, que Git ignora. Al clonar el repositorio, pídele a `/bmad` que active la iniciativa; si no, Sofia y `tickets.py status` fallan con `no active initiative`.
