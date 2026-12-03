@@ -1,5 +1,7 @@
 # Cuándo usar TEA (Test Architect)
 
+> **Estado:** TEA está desinstalado por ahora (2026-12-02). Se decidirá si vuelve antes de cerrar E01, que es cuando se lee OKR-3. Para reinstalarlo, pídele a `/bmad` que agregue el módulo `tea`; la regla `tea-shell-seguro` de `_bmad/custom/rules.toml` se vuelve a aplicar sola.
+
 TEA es el módulo de pruebas de BMad. Su agente es Murat (`/bmad-tea`). Funciona por su cuenta, pero con el módulo *method* instalado se engancha en momentos concretos del recorrido. La profundidad depende del riesgo: un cambio pequeño y de bajo riesgo no necesita más que las pruebas que ya corre su construcción.
 
 ## Por qué en este proyecto es obligatorio

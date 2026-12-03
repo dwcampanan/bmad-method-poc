@@ -112,5 +112,5 @@ John trabajó en modo libre: siguió el hilo de la conversación y fue escribien
 
 1. Diseña la arquitectura base con Winston (`/bmad-agent-architect`, plantilla *arch-spine*), en un chat nuevo. Aquí es obligatoria: el PRD fija Keycloak, JWE y cifrado, y la arquitectura de referencia de `docs/estandares/` define los proyectos y las capas del backend.
 2. Opcional: el sistema de UX con Sally (`/bmad-agent-ux-designer`, plantilla *ux-system*), porque hay dos interfaces (web y móvil).
-3. El plan de pruebas a nivel de sistema con Murat (`/bmad-tea-test-design`), cuando ya existan el PRD y la arquitectura. En este proyecto es obligatorio; consulta [Cuándo usar TEA](tea-cuando-usar.md).
+3. El plan de pruebas a nivel de sistema con Murat (`/bmad-tea-test-design`), cuando ya existan el PRD y la arquitectura. TEA está desinstalado por ahora; consulta [Cuándo usar TEA](tea-cuando-usar.md) para decidir si vuelve.
 4. Divide la iniciativa en épicas e historias con Sofia (`/bmad-agent-po`), empezando por la Epic Inception de E01.
