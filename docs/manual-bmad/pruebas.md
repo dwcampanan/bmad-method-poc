@@ -1,48 +1,41 @@
-# Cuándo usar TEA (Test Architect)
+# Pruebas en el proyecto: solo skills de BMad
 
-> **Estado:** TEA está desinstalado por ahora (2026-12-02). Se decidirá si vuelve antes de cerrar E01, que es cuando se lee OKR-3. Para reinstalarlo, pídele a `/bmad` que agregue el módulo `tea`; la regla `tea-shell-seguro` de `_bmad/custom/rules.toml` se vuelve a aplicar sola.
+**Decisión (2026-12-02):** el proyecto no usa el módulo TEA (Test Architect). Las pruebas se cubren solo con las skills de BMad que ya están instaladas: los módulos *core-tools*, *method* y *toolsmith*.
 
-TEA es el módulo de pruebas de BMad. Su agente es Murat (`/bmad-tea`). Funciona por su cuenta, pero con el módulo *method* instalado se engancha en momentos concretos del recorrido. La profundidad depende del riesgo: un cambio pequeño y de bajo riesgo no necesita más que las pruebas que ya corre su construcción.
+## Por qué se descartó TEA
 
-## Por qué en este proyecto es obligatorio
+- Al actualizarlo a la 4.10.1, skills.sh mostró alertas de seguridad de Snyk y Socket sobre `bmad-tea-test-design`, `bmad-tea-test-review` y `bmod-tea`. La única que afectaba al código era un ejemplo que ejecutaba `execSync` con texto interpolado.
+- Bajar a la 4.7.1 no las quitaba, porque el contenido señalado ya estaba en esa versión.
+- Para la prueba de concepto, las skills de BMad cubren lo que exige el PRD. TEA sumaba un módulo más que mantener y auditar.
 
-Lo exige el [PRD de la iniciativa](../../_bmad-output/initiative-agendamiento-citas/prd-agendamiento-citas/prd-agendamiento-citas.md):
+Si en el futuro hace falta una estrategia de pruebas basada en riesgos, se puede reinstalar pidiéndoselo a `/bmad` (módulo `tea`).
+
+## Qué exige el PRD
 
 - **INV-17:** todo desarrollo incluye pruebas automatizadas de backend y frontend.
-- **OKR-3** (criterios de aceptación cubiertos por pruebas) se mide con la matriz de trazabilidad de `bmad-tea-trace`.
-- **OKR-1** (pruebas negativas por endpoint) y **OKR-2** (defectos que QA deja abiertos) dependen de un plan y de una suite de pruebas.
-- **OKR-4** (el manual) incluye, en su banda «bueno», documentar TEA y la retrospectiva.
+- **OKR-1:** pruebas negativas por endpoint, medidas con el reporte de pruebas en CI.
+- **OKR-3:** criterios de aceptación cubiertos por pruebas, medidos con la verificación de cada historia en `bmad-build`, consolidada en la retrospectiva de la épica.
 
-## Cuándo usar cada skill
+## Qué skill usar en cada momento
 
-| Momento | Skill de TEA | Qué produce | En este proyecto |
-|---|---|---|---|
-| Después del PRD **y** la arquitectura | `bmad-tea-test-design`, nivel sistema | Estrategia de pruebas basada en riesgos (`test-design-architecture.md` y `test-design-qa.md`) | Justo después de Winston y antes de abrir E01. Se recomienda cuando el riesgo o el cumplimiento lo piden, como aquí con JWE, segundo factor, auditoría y LOPDP. Así los problemas de testabilidad llegan a la arquitectura mientras todavía se puede cambiar |
-| Antes de construir las historias de una épica | `bmad-tea-test-design`, nivel épica, y luego `bmad-tea-framework` | Plan de la épica; framework de pruebas y CI | Después de que Sofia corte E01 en historias. El framework se monta una sola vez, antes de la primera historia, porque todavía no hay código |
-| Antes de cada historia, con criterios cerrados | `bmad-tea-automate`, modo rojo | Pruebas de aceptación que fallan y una lista de ATDD | Opcional, para trabajar *test-first* con Amelia (`bmad-build`) |
-| Después de construir | `bmad-tea-automate`, modo expansión | Suite mantenida: ejecuta las pruebas y repara las defectuosas | Para completar la cobertura de OKR-3 |
-| Pruebas ya escritas | `bmad-tea-test-review` | Puntaje de 0 a 100 de calidad de las pruebas | Vigila el contrapeso de pruebas inestables |
-| Al cerrar cada épica | `bmad-tea-nfr` (opcional) y luego `bmad-tea-trace` | Evidencia de requisitos no funcionales; matriz y decisión PASS, CONCERNS, FAIL o WAIVED | Antes de pasar a QA; da la cifra de OKR-3 |
-
-Si no sabes qué paso toca, habla con Murat: él te dirige al flujo que corresponde. Para aprender pruebas desde cero, en cualquier momento, está `bmad-tea-teach-me-testing`.
-
-Todo lo que genera TEA queda en `_bmad-output/test-artifacts/`, en una subcarpeta por flujo. Para ver la ruta configurada, ejecuta:
-
-```
-uv run _bmad/scripts/resolve_config.py --project-root . --key modules.tea.test_artifacts
-```
+| Momento | Skill de BMad | Qué hace con las pruebas |
+|---|---|---|
+| Construir cada historia | `bmad-build`, con Amelia (`/bmad-agent-dev`) | Planifica, escribe el código **y sus pruebas unitarias**, revisa y verifica. Deja la verificación de cada criterio en el plan de la historia |
+| Después de construir, para funcionalidades que ya funcionan | `bmad-qa-generate-e2e-tests` | Agrega pruebas de API y de extremo a extremo con el *harness* de pruebas del proyecto. Nunca afloja una aserción y conserva como fallas conocidas las pruebas que exponen un defecto |
+| Código que no pasó por `bmad-build`, o un PR o una rama | `bmad-code-review` | Revisión con varios revisores en paralelo. Agrega los hallazgos al plan sin cambiar su estado. Si `bmad-build` ya hizo una revisión `thorough`, se puede omitir |
+| Una persona necesita entender y aprobar el código | `bmad-walkthrough` | Recorrido guiado por un commit, un PR o una carpeta |
+| Al cerrar cada épica | `bmad-retrospective` | Compara lo construido con el «hecho cuando» de la épica, detecta deriva entre historias y propone acciones. De aquí sale la cifra de OKR-3 |
 
 ## Secuencia en este proyecto
 
-1. Arquitectura con Winston (`/bmad-agent-architect`).
-2. Test design de sistema con Murat (`/bmad-tea-test-design`).
-3. Epic Inception de E01 con Sofia (`/bmad-agent-po`).
-4. Test design de E01 y montaje del framework (`/bmad-tea-framework`).
-5. Construcción de E01 con Amelia (`/bmad-agent-dev`).
-6. Revisión de pruebas, NFR y trazabilidad.
-7. QA.
+1. Arquitectura con Winston (`/bmad-agent-architect`). Define el *harness* de pruebas del backend (.NET 10), el frontend (Angular) y la aplicación móvil (Blazor).
+2. Epic Inception de E01 con Sofia (`/bmad-agent-po`).
+3. Construcción de cada historia de E01 con Amelia (`/bmad-agent-dev`, `bmad-build`).
+4. Pruebas de API y de extremo a extremo con `bmad-qa-generate-e2e-tests`.
+5. Retrospectiva de E01 con `bmad-retrospective`.
+6. QA.
 
 ## Precauciones
 
-- **Alertas de seguridad de TEA 4.10.1:** el detalle y la mitigación están en los problemas conocidos del [README](README.md). La regla `tea-shell-seguro` de `_bmad/custom/rules.toml` impide que TEA genere shell con texto interpolado. Aun así, revisa el código de pruebas y los pipelines que genere, como cualquier código en un PR.
-- **El estado de una historia nunca lo cambia TEA.** Las pruebas del modo rojo pasan al constructor, que registra el trabajo en el plan de la historia. La historia la marcas como terminada tú, o un orquestador.
+- **Que el código generado no ejecute shell con texto interpolado.** Rechaza en la revisión cualquier `exec` o `execSync` armado con plantillas de cadena: deben usarse `execFileSync` o `spawn` con los argumentos en una lista. Es la misma regla que INV-9 aplica a las consultas.
+- **Fija las GitHub Actions por SHA completo** en los pipelines, no por tag.
