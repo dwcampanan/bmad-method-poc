@@ -149,7 +149,7 @@ Casi todos los documentos (brief, PRD, arquitectura, UX) los produce un mismo mo
 - **El documento es el único estado.** Una sesión interrumpida se retoma en un chat nuevo leyendo el archivo.
 - **Cierre:** chequeo de estructura, revisión según lo que está en juego, tu lectura final, estado `final` y una vista HTML para lectores.
 - **Tres intenciones:** crear, actualizar (como hicimos al pasar el PRD a la plantilla 1.5.0) y validar en solo lectura.
-- **Personalización sin tocar lo instalado:** las plantillas se extienden o reemplazan en `_bmad/custom/` con `bmad-customize`.
+- **Personalización sin tocar lo instalado:** las plantillas, las skills y las reglas comunes se ajustan en `_bmad/custom/` con `bmad-customize` (ver [Personalizar BMad](personalizacion.md)).
 
 ## 8. Un agente por disciplina, un chat por agente
 

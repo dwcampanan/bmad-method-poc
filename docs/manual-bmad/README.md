@@ -20,6 +20,7 @@ Antes de la primera fase, lee estos dos documentos. Explican los patrones que si
 
 ## Guías transversales
 
+- [Personalizar BMad sin tocar lo instalado](personalizacion.md): qué archivo de `_bmad/custom/` usar, cómo se combinan las capas y las reglas del equipo que piden a cada agente revisar este manual.
 - [Pruebas en el proyecto: solo skills de BMad](pruebas.md): por qué no se usa TEA y qué skill de BMad cubre las pruebas en cada momento del recorrido.
 
 ## Problemas conocidos

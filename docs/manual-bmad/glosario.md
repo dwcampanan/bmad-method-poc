@@ -120,7 +120,8 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | `epic-<slug>-retrospective.md` | Resultado de `bmad-retrospective` al cerrar una épica. |
 | `deferred-work.md` | Problemas encontrados de paso que se difieren en lugar de corregirse. |
 | `AGENTS.md` | Instrucciones breves del repositorio para cualquier agente: políticas, comandos y problemas conocidos. |
-| `_bmad/custom/` | Personalizaciones del equipo y personales, sin tocar lo instalado. |
+| `_bmad/custom/` | Personalizaciones del equipo y personales, sin tocar lo instalado (ver [Personalizar BMad](personalizacion.md)). |
+| `rules.toml` | Reglas del equipo que aplican a varias skills a la vez; `rules.user.toml` es la versión personal. |
 | `tickets.py trace` | Comprobación de trazabilidad: requisitos cubiertos, OKR mapeados, invariantes reclamadas, rutas válidas. |
 | `spec_lint.py` | Linter orientativo de EARS y claridad. Solo entiende inglés. |
 
