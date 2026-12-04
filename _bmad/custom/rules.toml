@@ -1,0 +1,18 @@
+# Reglas del equipo para todas las skills de BMad (se versiona).
+
+[[rules]]
+id = "manual-agentes"
+match = "bmad-agent-*"
+
+[rules.agent]
+persistent_facts = [
+  "Manual del proyecto: docs/manual-bmad/ es el entregable que enseña BMad a otro desarrollador. Al empezar, lee 00-fundamentos.md y glosario.md para usar sus mismos términos.",
+  "Al terminar cada tarea, compara lo que hiciste con docs/manual-bmad/ (00-fundamentos.md, glosario.md y la guía de la fase que corresponda). Si introdujiste o cambiaste un patrón, término, prefijo de ID, paso, error o recomendación, propón al usuario el cambio concreto al manual, con un ejemplo real de este proyecto y un diagrama (tabla o Mermaid) cuando aclare más que el texto. No edites el manual sin su confirmación; si no hay nada que agregar, dilo en una línea.",
+]
+
+[[rules]]
+id = "manual-al-cerrar"
+match = ["bmad-facilitate", "bmad-build", "bmad-code-review", "bmad-retrospective", "bmad-qa-generate-e2e-tests", "bmad-walkthrough"]
+
+[rules.workflow]
+on_complete = "Revisión del manual: compara lo que acabas de hacer con docs/manual-bmad/ (00-fundamentos.md, glosario.md y la guía de la fase que corresponda). Si tu trabajo introdujo o cambió un patrón, término, prefijo de ID, paso, error o recomendación, propón al usuario el cambio concreto al manual, con un ejemplo real de este proyecto y un diagrama (tabla o Mermaid) cuando aclare más que el texto. No edites el manual sin su confirmación; si no hay nada que agregar, dilo en una línea."
