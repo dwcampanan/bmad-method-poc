@@ -25,11 +25,12 @@ Esto sorprende al principio: **el PRD de iniciativa es delgado y no lleva requis
 
 - El problema y lo que queda fuera (*non-goals*).
 - Los objetivos medibles por niveles (`OKR-N`): *Passable* (mínimo para salir), *Good* (meta) y *Excellent* (largo plazo). Cada uno debe indicar cómo se mide en producción.
-- Las **invariantes** (`INV-N`): reglas que se cumplen o no, sin término medio, y que aplican a todas las épicas.
+- Las **invariantes** (`INV-N`): reglas que se cumplen o no, sin término medio, y que aplican a todas las épicas. Desde BMad 7.2.0 se escriben con el patrón EARS (ver [Actualización a BMad 7.2.0](#actualización-a-bmad-720)).
 - Los sustantivos compartidos del dominio (paciente, ficha, bloque, franja, cita).
+- La **matriz de capacidades** (`CAP-N`), desde BMad 7.2.0: cada capacidad duradera del producto con las épicas que la construyen y los OKR que mueve.
 - El mapa de épicas (`E01`, `E02`…) como esbozos.
 
-Los requisitos detallados (`E0X-FR-xx`, con reglas, errores y casos borde) se escriben **después**, en el PRD de cada épica, justo antes de construirla. Si John no te pide el detalle de un formulario, no es un olvido: es el diseño del método.
+Los requisitos detallados (`E0X-REQ-xx` desde BMad 7.2.0, con reglas, errores y casos borde) se escriben **después**, en el PRD de cada épica, justo antes de construirla. Si John no te pide el detalle de un formulario, no es un olvido: es el diseño del método.
 
 ## Cómo se ejecuta
 
@@ -56,6 +57,7 @@ Los requisitos detallados (`E0X-FR-xx`, con reglas, errores y casos borde) se es
 - **La iniciativa activa no se versiona.** `_bmad/custom/config.user.toml` está en `.gitignore` (`*.user.toml`) porque es una preferencia personal. Quien clone el repositorio debe activar la iniciativa en su máquina, pidiéndoselo a `/bmad`.
 - **El brief queda fuera de la carpeta de la iniciativa.** Mary lo creó antes de que existiera la iniciativa, en `_bmad-output/brief-agendamiento-citas/`. Es lo esperado: John lo lee como entrada y no hace falta moverlo.
 - **El motor usa una carpeta temporal fuera del proyecto.** `bmad-facilitate` guarda la plantilla combinada y las revisiones en `%TEMP%\bmad-facilitate-<hash>\`. Si tu configuración de Claude Code bloquea las lecturas fuera del directorio de trabajo, el agente no puede leerla. Puedes agregarla con `/add-dir`, aunque en esta sesión el comando no la agregó. No se pierde nada: el agente lee la plantilla original en `.claude/skills/bmod-method/doc-templates/template-prd.md`, que es idéntica mientras no tengas personalizaciones en `_bmad/custom/`.
+- **El linter de especificaciones no sirve para documentos en español.** `spec_lint.py`, nuevo en BMad 7.2.0, solo revisa secciones con título en inglés (`## Invariants`, `## Requirements`) y busca las palabras *shall*, *if* y *then*. Con títulos en español no lee nada y da cero avisos. Si lee una regla en español, la marca como «falta el *shall*». Sus avisos son orientativos según la propia guía de BMad, así que la revisión de EARS queda a cargo de John y de Sofia.
 - **Los títulos de sección vienen en inglés.** La plantilla trae *Problem and users*, *Epic map* y los demás títulos en inglés. Se pueden traducir al cerrar sin romper nada: el control de avance del motor deja de reconocerlos y cuenta los marcadores de sección abierta.
 
 ## Qué preguntó John y qué cambió
@@ -81,8 +83,9 @@ John trabajó en modo libre: siguió el hilo de la conversación y fue escribien
 [PRD de la iniciativa](../../_bmad-output/initiative-agendamiento-citas/prd-agendamiento-citas/prd-agendamiento-citas.md), con:
 
 - **3 objetivos y 6 resultados clave**, cada uno con sus tres bandas y cómo se mide en CI o en QA: API segura (OKR-1 a OKR-3), manual reproducible (OKR-4) y paciente autónomo (OKR-5 y OKR-6).
-- **20 invariantes** que heredan todas las épicas: acceso por rol, segundo factor, JWE sobre TLS, cifrado en reposo, auditoría de lecturas y cambios, logs sin datos sensibles, errores genéricos, bilingüismo y pruebas automatizadas.
+- **20 invariantes**, escritas en EARS, que heredan todas las épicas: acceso por rol, segundo factor, JWE sobre TLS, cifrado en reposo, auditoría de lecturas y cambios, logs sin datos sensibles, errores genéricos, bilingüismo y pruebas automatizadas.
 - **6 recorridos** con un diagrama de flujo, y una tabla de sustantivos compartidos con su diagrama entidad-relación.
+- **7 capacidades** (CAP-1 a CAP-7), cada una con las épicas que la construyen.
 - **7 épicas**, empezando por **E01 — Personal del consultorio**: es la más chica y la primera que estrena toda la base de seguridad.
 - **10 decisiones diferidas y 4 riesgos.** OQ-2 está resuelta. OQ-1 está resuelta, salvo un punto que decide E03. Pasan a Winston (arquitectura), todas antes de la Epic Inception de E01, las preguntas sobre:
   - JWE sobre TLS (OQ-5);
@@ -93,6 +96,35 @@ John trabajó en modo libre: siguió el hilo de la conversación y fue escribien
 
   También pasan a Winston los riesgos de volumen de auditoría (R-3) y de correos en spam (R-4).
 - **La revisión al cierre encontró 4 defectos altos y 7 medios, sin críticos.** El más instructivo: un texto que seguía diciendo «la primera épica» después de renumerar las épicas. Las decisiones que la revisión no podía tomar sola, como qué es un dato sensible o cuánto dura un token, quedaron como preguntas abiertas con responsable, sin inventar la respuesta.
+
+## Actualización a BMad 7.2.0
+
+El PRD se escribió con BMad 7.1 (plantilla `prd` 1.4.0) y se actualizó a la 7.2.0 (plantilla 1.5.0) pidiéndole a John que lo pusiera al día:
+
+> John, actualiza el PRD de la iniciativa a la plantilla de BMad 7.2.0
+
+John comparó el documento con la plantilla nueva y propuso solo lo que cambió. Los IDs existentes (`OKR-N`, `INV-N`, `E01`…) se conservaron. Qué hubo que decidir:
+
+| Cambio de la plantilla | Qué decidimos |
+|---|---|
+| Matriz de capacidades (`CAP-N`) nueva entre los recorridos y el mapa de épicas | Siete capacidades. El acceso, la cita y el correo se reparten entre varias épicas: la inicial y la que la amplía después |
+| Invariantes en sintaxis EARS, con una sola obligación por frase y 25 palabras como máximo | EARS en español. Las invariantes con varias reglas se dividen bajo el mismo ID, una regla por línea, para no romper las referencias |
+| Prohibidos los prefijos `FR` y `REQ` en el PRD de iniciativa | No había ninguno |
+
+**EARS en español.** EARS fija seis patrones de frase para un requisito. En español quedan así:
+
+- «El <actor> deberá <respuesta>».
+- «CUANDO <evento>, el <actor> deberá <respuesta>».
+- «MIENTRAS <estado>, el <actor> deberá <respuesta>».
+- «SI <condición no deseada>, ENTONCES el <actor> deberá <respuesta>».
+- «DONDE <función incluida>, el <actor> deberá <respuesta>».
+- Una combinación de los anteriores.
+
+La guía de BMad suma reglas de claridad tomadas de ASD-STE100: voz activa con un actor explícito, una obligación por frase, frases cortas y nada de calificativos vagos. Esas reglas no exigen escribir en inglés.
+
+Por ejemplo, INV-2 pasó de «ninguna franja admite más de una cita, incluso ante solicitudes simultáneas» a «SI llegan varias solicitudes de reserva para la misma franja, incluso simultáneas, ENTONCES el backend deberá confirmar una sola cita en esa franja».
+
+El brief también pasó de la plantilla 1.3.0 a la 1.4.0, sin cambios de contenido. La 1.4.0 quita la sección *The ask*, que este brief no tenía. EARS no aplica al brief, porque es un documento narrativo.
 
 ## Recomendaciones para otro desarrollador
 

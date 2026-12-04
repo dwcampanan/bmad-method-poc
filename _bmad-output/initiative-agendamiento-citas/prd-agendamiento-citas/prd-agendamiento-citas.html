@@ -26,7 +26,7 @@
   .chip.ok { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 
   /* Franja-resumen */
-  .strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 0 0 22px; }
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 22px; }
   .strip a { display: block; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 6px; padding: 12px 14px; }
   .strip a:hover { border-color: var(--accent); }
   .strip .n { font-family: Georgia, serif; font-size: 30px; line-height: 1; font-weight: 700; color: var(--accent); }
@@ -102,6 +102,9 @@
   .invgrid .card li:last-child { border-bottom: 0; }
   .invgrid .card li > b { display: block; font-size: 14.5px; }
   .invgrid .full { grid-column: 1 / -1; }
+  .invgrid .card li ul.rules { list-style: disc; padding-left: 18px; margin: 4px 0 0; }
+  .invgrid .card li ul.rules li { padding: 2px 0; border: 0; font-size: 14.5px; }
+  .caps td:nth-child(3), .caps td:nth-child(4) { white-space: nowrap; }
 
   figure { margin: 14px 0 0; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
   figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
@@ -178,8 +181,8 @@
     <h1>Agendamiento de citas para un consultorio médico</h1>
     <div class="meta">
       <span class="chip final">Final</span>
-      <span class="chip">2 de diciembre de 2026</span>
-      <span class="chip">Plantilla prd 1.4.0</span>
+      <span class="chip">4 de diciembre de 2026</span>
+      <span class="chip">Plantilla prd 1.5.0</span>
       <span class="chip">Quito, Ecuador</span>
       <span class="chip">.NET 10 · Angular · Blazor</span>
     </div>
@@ -187,7 +190,8 @@
 
   <div class="strip" aria-label="Resumen en cifras">
     <a href="#okr"><div class="n">3 <small>/ 6</small></div><div class="l">Objetivos / resultados clave</div><div class="s">OKR-1 a OKR-6, más una métrica de contrapeso</div></a>
-    <a href="#invariantes"><div class="n">20</div><div class="l">Invariantes</div><div class="s">INV-1 a INV-20, sin cumplimiento parcial</div></a>
+    <a href="#invariantes"><div class="n">20</div><div class="l">Invariantes</div><div class="s">INV-1 a INV-20, en patrón EARS</div></a>
+    <a href="#matriz-de-capacidades"><div class="n">7</div><div class="l">Capacidades</div><div class="s">CAP-1 a CAP-7, repartidas en las siete épicas</div></a>
     <a href="#mapa-de-epicas" class="w"><div class="n">7</div><div class="l">Épicas</div><div class="s">Se empieza por E01; E06 y E07 son posteriores</div></a>
     <a href="#decisiones-diferidas-y-riesgos"><div class="n">10</div><div class="l">Decisiones diferidas</div><div class="s">OQ-1 a OQ-10; OQ-2 resuelta, OQ-1 resuelta con un punto pendiente</div></a>
     <a href="#riesgos" class="w"><div class="n">4</div><div class="l">Riesgos</div><div class="s">R-1 a R-4, cada uno con su medida prevista</div></a>
@@ -202,6 +206,7 @@
       <li><a href="#invariantes">Invariantes</a></li>
       <li><a href="#sustantivos-compartidos-y-sistemas-externos">Sustantivos compartidos y sistemas externos</a></li>
       <li><a href="#recorridos">Recorridos</a></li>
+      <li><a href="#matriz-de-capacidades">Matriz de capacidades</a></li>
       <li><a href="#mapa-de-epicas">Mapa de épicas</a></li>
       <li><a href="#decisiones-diferidas-y-riesgos">Decisiones diferidas y riesgos</a></li>
     </ol>
@@ -347,52 +352,53 @@
   <section class="sec" id="invariantes">
     <h2><span class="num">4</span>Invariantes</h2>
     <p>Las siguientes reglas son de cumplimiento obligatorio para todas las épicas y no admiten cumplimiento parcial. En esta versión, el cumplimiento de la LOPDP tiene carácter demostrativo (véase <a class="ref" href="#OQ-4">OQ-4</a>).</p>
+    <p>Cada regla sigue un patrón EARS en español: «El &lt;actor&gt; deberá…», «CUANDO &lt;evento&gt;, el &lt;actor&gt; deberá…» o «SI &lt;condición&gt;, ENTONCES el &lt;actor&gt; deberá…». Una invariante con varias reglas las agrupa bajo su mismo ID, una regla por línea.</p>
     <div class="invgrid">
       <div class="card">
         <h3>Acceso y agenda</h3>
         <ul>
-          <li id="INV-1"><b><span class="idl">INV-1</span> — Solo pacientes con ficha</b>Ninguna persona ajena a la lista de pacientes con ficha puede registrarse ni agendar una cita.</li>
-          <li id="INV-2"><b><span class="idl">INV-2</span> — Una cita por franja</b>Ninguna franja admite más de una cita, incluso ante solicitudes simultáneas sobre la misma hora.</li>
-          <li id="INV-3"><b><span class="idl">INV-3</span> — Capacidad respetada</b>El número de citas de un bloque nunca excede la capacidad configurada por el médico.</li>
-          <li id="INV-4"><b><span class="idl">INV-4</span> — Cada paciente ve solo lo suyo</b>Un paciente únicamente accede a su propia información y en ningún caso a la de otros pacientes.</li>
-          <li id="INV-5"><b><span class="idl">INV-5</span> — El consultorio ve a todos</b>El médico y la recepcionista acceden a la información de todos los pacientes, a fin de contactarlos cuando sea necesario.</li>
-          <li id="INV-18"><b><span class="idl">INV-18</span> — La agenda es del médico</b>La configuración de los bloques de atención y de su capacidad corresponde exclusivamente al médico.</li>
-          <li id="INV-19"><b><span class="idl">INV-19</span> — Una cita diaria por paciente</b>Un paciente no puede tener más de una cita en un mismo día.</li>
-          <li id="INV-20"><b><span class="idl">INV-20</span> — El administrador solo gestiona al personal</b>El administrador crea y mantiene las cuentas del médico y de la recepcionista, y no accede a la información de los pacientes.</li>
+          <li id="INV-1"><b><span class="idl">INV-1</span> — Solo pacientes con ficha</b>SI una persona ausente de la lista de pacientes con ficha intenta registrarse o agendar una cita, ENTONCES el backend deberá rechazar la solicitud.</li>
+          <li id="INV-2"><b><span class="idl">INV-2</span> — Una cita por franja</b>SI llegan varias solicitudes de reserva para la misma franja, incluso simultáneas, ENTONCES el backend deberá confirmar una sola cita en esa franja.</li>
+          <li id="INV-3"><b><span class="idl">INV-3</span> — Capacidad respetada</b>SI una reserva haría que un bloque supere la capacidad configurada por el médico, ENTONCES el backend deberá rechazar la reserva.</li>
+          <li id="INV-4"><b><span class="idl">INV-4</span> — Cada paciente ve solo lo suyo</b>SI un paciente solicita información de otro paciente, ENTONCES el backend deberá denegar el acceso.</li>
+          <li id="INV-5"><b><span class="idl">INV-5</span> — El consultorio ve a todos</b>El backend deberá permitir al médico y a la recepcionista consultar la información de todos los pacientes, para contactarlos cuando sea necesario.</li>
+          <li id="INV-18"><b><span class="idl">INV-18</span> — La agenda es del médico</b>SI un usuario distinto del médico intenta configurar los bloques de atención o su capacidad, ENTONCES el backend deberá rechazar el cambio.</li>
+          <li id="INV-19"><b><span class="idl">INV-19</span> — Una cita diaria por paciente</b>SI un paciente ya tiene una cita en una fecha, ENTONCES el backend deberá rechazar otra reserva del mismo paciente para esa fecha.</li>
+          <li id="INV-20"><b><span class="idl">INV-20</span> — El administrador solo gestiona al personal</b><ul class="rules"><li>El backend deberá permitir al administrador crear y mantener las cuentas del médico y de la recepcionista.</li><li>SI el administrador solicita información de un paciente, ENTONCES el backend deberá denegar el acceso.</li></ul></li>
         </ul>
       </div>
       <div>
         <div class="card">
           <h3>Identidad y sesiones</h3>
           <ul>
-            <li id="INV-6"><b><span class="idl">INV-6</span> — Tokens de Keycloak</b>Toda autenticación y autorización se realiza mediante tokens emitidos por Keycloak.</li>
-            <li id="INV-7"><b><span class="idl">INV-7</span> — Segundo factor</b>El inicio de sesión de todos los roles (paciente, recepcionista, médico y administrador) exige, además de la contraseña, un código generado por una aplicación de autenticación.</li>
-            <li id="INV-8"><b><span class="idl">INV-8</span> — Sesiones cortas</b>Los tokens tienen un tiempo de expiración corto, cuyo valor fija la arquitectura (<a class="ref" href="#OQ-10">OQ-10</a>), y las cookies se emiten con los atributos HttpOnly y Secure.</li>
+            <li id="INV-6"><b><span class="idl">INV-6</span> — Tokens de Keycloak</b>El backend deberá autenticar y autorizar cada solicitud solo con tokens emitidos por Keycloak.</li>
+            <li id="INV-7"><b><span class="idl">INV-7</span> — Segundo factor</b>CUANDO un usuario de cualquier rol inicia sesión, Keycloak deberá exigir, además de la contraseña, un código de una aplicación de autenticación.</li>
+            <li id="INV-8"><b><span class="idl">INV-8</span> — Sesiones cortas</b><ul class="rules"><li>Keycloak deberá emitir tokens con el tiempo de expiración corto que fije la arquitectura (<a class="ref" href="#OQ-10">OQ-10</a>).</li><li>El backend deberá emitir las cookies con los atributos HttpOnly y Secure.</li></ul></li>
           </ul>
         </div>
         <div class="card" style="margin-top:16px">
           <h3>Construcción</h3>
           <ul>
-            <li id="INV-16"><b><span class="idl">INV-16</span> — Bilingüe sin textos fijos</b>Toda pantalla y todo correo electrónico están disponibles en español e inglés, sin textos visibles codificados de forma fija en el código fuente.</li>
-            <li id="INV-17"><b><span class="idl">INV-17</span> — Pruebas automatizadas siempre</b>Todo desarrollo incluye pruebas automatizadas de backend y frontend.</li>
+            <li id="INV-16"><b><span class="idl">INV-16</span> — Bilingüe sin textos fijos</b><ul class="rules"><li>El sistema deberá ofrecer cada pantalla y cada correo electrónico en español y en inglés.</li><li>El equipo de desarrollo deberá tomar todo texto visible de los recursos de localización, nunca de textos fijos en el código fuente.</li></ul></li>
+            <li id="INV-17"><b><span class="idl">INV-17</span> — Pruebas automatizadas siempre</b>El equipo de desarrollo deberá entregar cada cambio con pruebas automatizadas de backend y de frontend.</li>
           </ul>
         </div>
       </div>
       <div class="card">
         <h3>Protección de datos</h3>
         <ul>
-          <li id="INV-9"><b><span class="idl">INV-9</span> — Entradas validadas</b>Todo dato ingresado por el usuario, ya sea mediante formularios, URL o API, se valida en tipo, longitud y formato y se sanea; toda consulta a la base de datos es parametrizada, a fin de prevenir ataques de inyección SQL, XML y XSS.</li>
-          <li id="INV-10"><b><span class="idl">INV-10</span> — Cifrado en tránsito</b>Toda comunicación se realiza mediante HTTPS con TLS 1.2 o superior; adicionalmente, la carga útil intercambiada entre el frontend y el backend se cifra con JWE.</li>
-          <li id="INV-11"><b><span class="idl">INV-11</span> — Cifrado en reposo</b>Los datos sensibles, según la definición de <a class="ref" href="#OQ-9">OQ-9</a>, se almacenan cifrados en la base de datos y en disco, y las contraseñas, que custodia Keycloak, se almacenan mediante un algoritmo de hash seguro (bcrypt o Argon2), nunca en texto plano.</li>
-          <li id="INV-12"><b><span class="idl">INV-12</span> — Secretos fuera del código</b>Los secretos se gestionan en un servicio de secretos y nunca se incluyen en el repositorio.</li>
+          <li id="INV-9"><b><span class="idl">INV-9</span> — Entradas validadas</b><ul class="rules"><li>CUANDO el backend recibe un dato del usuario por formulario, URL o API, el backend deberá validar su tipo, longitud y formato.</li><li>El backend deberá sanear cada dato del usuario antes de usarlo, para prevenir la inyección XML y XSS.</li><li>El backend deberá ejecutar cada consulta a la base de datos con parámetros, para prevenir la inyección SQL.</li></ul></li>
+          <li id="INV-10"><b><span class="idl">INV-10</span> — Cifrado en tránsito</b><ul class="rules"><li>Cada componente del sistema deberá comunicarse solo por HTTPS con TLS 1.2 o superior.</li><li>Las aplicaciones web y móvil y el backend deberán cifrar con JWE la carga útil que intercambian.</li></ul></li>
+          <li id="INV-11"><b><span class="idl">INV-11</span> — Cifrado en reposo</b><ul class="rules"><li>El backend deberá almacenar cifrados los datos sensibles (<a class="ref" href="#OQ-9">OQ-9</a>), en la base de datos y en disco.</li><li>Keycloak deberá almacenar las contraseñas con un algoritmo de hash seguro (bcrypt o Argon2), nunca en texto plano.</li></ul></li>
+          <li id="INV-12"><b><span class="idl">INV-12</span> — Secretos fuera del código</b><ul class="rules"><li>Cada componente del sistema deberá obtener sus secretos del servicio de secretos.</li><li>El equipo de desarrollo no deberá subir secretos al repositorio.</li></ul></li>
         </ul>
       </div>
       <div class="card">
         <h3>Auditoría, registros y errores</h3>
         <ul>
-          <li id="INV-13"><b><span class="idl">INV-13</span> — Huella de auditoría</b>Toda la información es objeto de auditoría, tanto en lectura como en modificación, con especial atención a la información sensible. Como mínimo se registra quién crea o modifica cada cuenta del personal, quién crea cada cita (paciente o recepcionista), quién modifica la lista de pacientes y quién consulta los datos de un paciente. El diseño que lo hace posible corresponde a la arquitectura (<a class="ref" href="#OQ-6">OQ-6</a>).</li>
-          <li id="INV-14"><b><span class="idl">INV-14</span> — Logs sin datos sensibles</b>Se registran los eventos de seguridad, como los inicios de sesión fallidos y los cambios de permisos, y ningún registro contiene datos sensibles.</li>
-          <li id="INV-15"><b><span class="idl">INV-15</span> — Errores genéricos</b>Ante una falla, el usuario recibe un mensaje genérico que no expone rutas internas, versiones de software ni detalles de la base de datos.</li>
+          <li id="INV-13"><b><span class="idl">INV-13</span> — Huella de auditoría</b>El diseño de la auditoría corresponde a la arquitectura (<a class="ref" href="#OQ-6">OQ-6</a>).<ul class="rules"><li>El backend deberá auditar cada lectura y cada modificación de información, con especial atención a la información sensible.</li><li>Como mínimo, el backend deberá auditar el alta y el cambio de cada cuenta del personal y cada cambio en la lista de pacientes.</li><li>Como mínimo, el backend deberá auditar quién crea cada cita (paciente o recepcionista) y quién consulta los datos de un paciente.</li></ul></li>
+          <li id="INV-14"><b><span class="idl">INV-14</span> — Logs sin datos sensibles</b><ul class="rules"><li>CUANDO ocurre un evento de seguridad, como un inicio de sesión fallido o un cambio de permisos, el backend deberá registrarlo en los logs.</li><li>El backend no deberá escribir datos sensibles (<a class="ref" href="#OQ-9">OQ-9</a>) en ningún log.</li></ul></li>
+          <li id="INV-15"><b><span class="idl">INV-15</span> — Errores genéricos</b>SI ocurre una falla, ENTONCES el sistema deberá mostrar al usuario un mensaje genérico, sin rutas internas, versiones ni detalles de la base de datos.</li>
         </ul>
       </div>
     </div>
@@ -596,8 +602,28 @@
   </section>
 
   <!-- 7 -->
+  <section class="sec" id="matriz-de-capacidades">
+    <h2><span class="num">7</span>Matriz de capacidades</h2>
+    <p>Cada capacidad es una función duradera del producto; las épicas son las entregas que la construyen. Una capacidad puede repartirse entre una épica inicial y otra posterior que la amplía.</p>
+    <div class="tbl wide caps">
+      <table>
+        <thead><tr><th class="id">Id</th><th>Capacidad</th><th>Épicas responsables</th><th>OKR que mueve</th></tr></thead>
+        <tbody>
+          <tr id="CAP-1"><td class="id"><span class="idl">CAP-1</span></td><td><b>Personal del consultorio:</b> cuentas del médico y de la recepcionista, administradas por el administrador</td><td><a class="ref" href="#E01">E01</a></td><td><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-2">OKR-2</a>, <a class="ref" href="#OKR-3">OKR-3</a>, <a class="ref" href="#OKR-4">OKR-4</a></td></tr>
+          <tr id="CAP-2"><td class="id"><span class="idl">CAP-2</span></td><td><b>Acceso seguro con segundo factor:</b> inicio de sesión de todos los roles</td><td><a class="ref" href="#E01">E01</a>, <a class="ref" href="#E03">E03</a></td><td><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-2">OKR-2</a>, <a class="ref" href="#OKR-3">OKR-3</a></td></tr>
+          <tr id="CAP-3"><td class="id"><span class="idl">CAP-3</span></td><td><b>Lista de pacientes con ficha:</b> habilita el acceso al resto del sistema</td><td><a class="ref" href="#E02">E02</a></td><td><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-2">OKR-2</a>, <a class="ref" href="#OKR-3">OKR-3</a></td></tr>
+          <tr id="CAP-4"><td class="id"><span class="idl">CAP-4</span></td><td><b>Registro del paciente:</b> creación de la cuenta, condicionada a la lista</td><td><a class="ref" href="#E03">E03</a></td><td><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-6">OKR-6</a></td></tr>
+          <tr id="CAP-5"><td class="id"><span class="idl">CAP-5</span></td><td><b>Agenda y disponibilidad:</b> bloques de atención y cálculo de franjas</td><td><a class="ref" href="#E04">E04</a></td><td><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-6">OKR-6</a></td></tr>
+          <tr id="CAP-6"><td class="id"><span class="idl">CAP-6</span></td><td><b>Ciclo de vida de la cita:</b> reserva y, después, cancelación, reprogramación e inasistencias</td><td><a class="ref" href="#E05">E05</a>, <a class="ref" href="#E06">E06</a></td><td><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-6">OKR-6</a></td></tr>
+          <tr id="CAP-7"><td class="id"><span class="idl">CAP-7</span></td><td><b>Notificaciones por correo:</b> confirmación y, después, recordatorios</td><td><a class="ref" href="#E05">E05</a>, <a class="ref" href="#E07">E07</a></td><td><a class="ref" href="#OKR-5">OKR-5</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 8 -->
   <section class="sec" id="mapa-de-epicas">
-    <h2><span class="num">7</span>Mapa de épicas</h2>
+    <h2><span class="num">8</span>Mapa de épicas</h2>
     <div class="why">La implementación comienza por <b><a class="ref" href="#E01">E01</a></b>, por tres motivos: no depende de ninguna otra épica, es la de menor tamaño y es la primera que persiste información, de modo que valida por primera vez la base de seguridad completa. Su aceptación constituye además la condición de continuidad del caso establecida en el brief. <a class="ref" href="#E01">E01</a> es también la épica que presenta mayor incertidumbre para el responsable de la prueba de concepto (véase <a class="ref" href="#R-1">R-1</a>), razón adicional para abordarla en primer lugar.</div>
 
     <figure>
@@ -639,6 +665,7 @@
       <article class="epic first" id="E01">
         <h3><span class="idl">E01</span> — Personal del consultorio <span class="chip first">Primera épica</span></h3>
         <dl>
+          <dt>Capacidades</dt><dd><a class="ref" href="#CAP-1">CAP-1</a>, <a class="ref" href="#CAP-2">CAP-2</a>.</dd>
           <dt>Alcance</dt><dd>Administración, por parte del administrador, de las cuentas del médico y de la recepcionista con sus datos básicos (nombres completos, correo electrónico y teléfono), e inicio de sesión del personal con segundo factor.</dd>
           <dt>Criterio de aceptación de la épica</dt><dd>El administrador crea la cuenta del médico y la de la recepcionista; ambos inician sesión con segundo factor, y el registro de auditoría identifica a quien creó cada cuenta.</dd>
           <dt>Resultados que impulsa</dt><dd><a class="ref" href="#OKR-1">OKR-1</a>, <a class="ref" href="#OKR-2">OKR-2</a>, <a class="ref" href="#OKR-3">OKR-3</a> y <a class="ref" href="#OKR-4">OKR-4</a>. Por ser la primera épica que persiste información, valida por primera vez la base de seguridad completa: tokens de Keycloak, cifrado JWE, validación de entradas, cifrado en reposo y auditoría.</dd>
@@ -654,6 +681,7 @@
       <article class="epic" id="E02">
         <h3><span class="idl">E02</span> — Pacientes con ficha</h3>
         <dl>
+          <dt>Capacidades</dt><dd><a class="ref" href="#CAP-3">CAP-3</a>.</dd>
           <dt>Alcance</dt><dd>Administración, por parte del médico o de la recepcionista, de la lista de pacientes con ficha médica, que habilita el acceso al resto del sistema. Cada paciente de la lista registra un correo electrónico válido (OQ-1).</dd>
           <dt>Criterio de aceptación de la épica</dt><dd>El alta de un paciente por parte de la recepcionista deja al paciente habilitado, y el registro de auditoría identifica a quien efectuó el alta y a quienes consultaron sus datos.</dd>
           <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2 y OKR-3.</dd>
@@ -664,6 +692,7 @@
       <article class="epic" id="E03">
         <h3><span class="idl">E03</span> — Registro y acceso</h3>
         <dl>
+          <dt>Capacidades</dt><dd><a class="ref" href="#CAP-2">CAP-2</a>, <a class="ref" href="#CAP-4">CAP-4</a>.</dd>
           <dt>Alcance</dt><dd>Creación de la cuenta del paciente, condicionada a que su número de identificación conste en la lista de pacientes con ficha, con los datos nombre, alias, identificación, correo, celular y contraseña; e inicio de sesión con segundo factor.</dd>
           <dt>Criterio de aceptación de la épica</dt><dd>Un paciente incluido en la lista completa su registro e inicia sesión, y una persona no incluida en ella no logra registrarse (INV-1).</dd>
           <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2, OKR-3 y OKR-6.</dd>
@@ -678,6 +707,7 @@
       <article class="epic" id="E04">
         <h3><span class="idl">E04</span> — Agenda del médico</h3>
         <dl>
+          <dt>Capacidades</dt><dd><a class="ref" href="#CAP-5">CAP-5</a>.</dd>
           <dt>Alcance</dt><dd>Configuración, exclusiva del médico, de los bloques de atención por día de la semana y horario (mañana o tarde), con su capacidad máxima de pacientes; y cálculo de las franjas disponibles para una fecha determinada.</dd>
           <dt>Criterio de aceptación de la épica</dt><dd>Una vez configurado un bloque, la consulta de disponibilidad de la fecha correspondiente presenta franjas de 30 minutos cuyo número no excede la capacidad definida (INV-3).</dd>
           <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2, OKR-3 y OKR-6.</dd>
@@ -693,6 +723,7 @@
       <article class="epic" id="E05">
         <h3><span class="idl">E05</span> — Agendamiento con confirmación</h3>
         <dl>
+          <dt>Capacidades</dt><dd><a class="ref" href="#CAP-6">CAP-6</a>, <a class="ref" href="#CAP-7">CAP-7</a>.</dd>
           <dt>Alcance</dt><dd>Reserva de una franja disponible por parte del paciente o, en su nombre, de la recepcionista; confirmación inmediata de la cita con notificación por correo al paciente y al médico; y consulta de la agenda diaria por parte del médico.</dd>
           <dt>Criterio de aceptación de la épica</dt><dd>Ante dos solicitudes simultáneas sobre la misma franja, solo una se confirma (INV-2), y el correo de confirmación se entrega dentro de la banda establecida en OKR-5.</dd>
           <dt>Resultados que impulsa</dt><dd>OKR-1, OKR-2, OKR-3, OKR-5 y OKR-6.</dd>
@@ -708,6 +739,7 @@
       <article class="epic later" id="E06">
         <h3><span class="idl">E06</span> — Cambios a la cita <span class="chip later">Posterior</span></h3>
         <dl>
+          <dt>Capacidades</dt><dd><a class="ref" href="#CAP-6">CAP-6</a>.</dd>
           <dt>Alcance</dt><dd>Cancelación y reprogramación de citas, y registro de inasistencias. Su detalle se define en la Epic Inception correspondiente.</dd>
           <dt>Dependencias</dt><dd>El agendamiento (E05).</dd>
         </dl>
@@ -716,6 +748,7 @@
       <article class="epic later" id="E07">
         <h3><span class="idl">E07</span> — Recordatorios <span class="chip later">Posterior</span></h3>
         <dl>
+          <dt>Capacidades</dt><dd><a class="ref" href="#CAP-7">CAP-7</a>.</dd>
           <dt>Alcance</dt><dd>Envío de un recordatorio por correo el día anterior a la cita, o inmediatamente después de la confirmación cuando la cita es para el mismo día. Su detalle se define en la Epic Inception correspondiente.</dd>
           <dt>Dependencias</dt><dd>El agendamiento y las confirmaciones por correo (E05).</dd>
         </dl>
@@ -723,9 +756,9 @@
     </div>
   </section>
 
-  <!-- 8 -->
+  <!-- 9 -->
   <section class="sec" id="decisiones-diferidas-y-riesgos">
-    <h2><span class="num">8</span>Decisiones diferidas y riesgos</h2>
+    <h2><span class="num">9</span>Decisiones diferidas y riesgos</h2>
     <div class="tbl wide">
       <table>
         <thead><tr><th class="id">Id</th><th>Decisión o pregunta</th><th>Responsable</th><th>Plazo</th></tr></thead>
@@ -756,8 +789,8 @@
   <footer class="foot">
     <div class="row">
       <span><b>Estado:</b> final</span>
-      <span><b>Fecha:</b> 2026-12-02</span>
-      <span><b>Plantilla:</b> prd 1.4.0</span>
+      <span><b>Fecha:</b> 2026-12-04</span>
+      <span><b>Plantilla:</b> prd 1.5.0</span>
       <span><b>Fuente:</b> <code>_bmad-output/initiative-agendamiento-citas/prd-agendamiento-citas/prd-agendamiento-citas.md</code></span>
     </div>
     <div style="margin-top:8px;color:#b8c2cc">Basado en el <a href="../../brief-agendamiento-citas/brief-agendamiento-citas.html">brief del proyecto</a>. Vista generada a partir del .md fuente.</div>

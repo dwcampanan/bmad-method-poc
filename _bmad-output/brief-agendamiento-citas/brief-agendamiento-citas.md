@@ -1,10 +1,10 @@
 ---
 title: "Agendamiento de citas para un consultorio médico"
 template: brief
-version: 1.3.0
+version: 1.4.0
 status: final
 created: "2026-12-02"
-updated: "2026-12-02"
+updated: "2026-12-04"
 sources: []
 ---
 

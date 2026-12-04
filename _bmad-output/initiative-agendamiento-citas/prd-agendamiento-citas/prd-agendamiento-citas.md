@@ -1,10 +1,10 @@
 ---
 title: "Agendamiento de citas para un consultorio médico"
 template: prd
-version: 1.4.0
+version: 1.5.0
 status: final
 created: "2026-12-02"
-updated: "2026-12-02"
+updated: "2026-12-04"
 sources:
   - _bmad-output/brief-agendamiento-citas/brief-agendamiento-citas.md
   - _bmad-output/brief-agendamiento-citas/brief-agendamiento-citas.html
@@ -20,6 +20,7 @@ sources:
 - [Invariantes](#invariantes)
 - [Sustantivos compartidos y sistemas externos](#sustantivos-compartidos-y-sistemas-externos)
 - [Recorridos](#recorridos)
+- [Matriz de capacidades](#matriz-de-capacidades)
 - [Mapa de épicas](#mapa-de-épicas)
 - [Decisiones diferidas y riesgos](#decisiones-diferidas-y-riesgos)
 
@@ -97,40 +98,62 @@ La evaluación se realiza en tres instancias sucesivas: las pruebas automatizada
 
 Las siguientes reglas son de cumplimiento obligatorio para todas las épicas y no admiten cumplimiento parcial. En esta versión, el cumplimiento de la LOPDP tiene carácter demostrativo (véase OQ-4).
 
+Cada regla sigue un patrón EARS en español: «El <actor> deberá…», «CUANDO <evento>, el <actor> deberá…» o «SI <condición>, ENTONCES el <actor> deberá…». Una invariante con varias reglas las agrupa bajo su mismo ID, una regla por línea.
+
 **Acceso y agenda**
 
-- **INV-1 — Solo pacientes con ficha:** ninguna persona ajena a la lista de pacientes con ficha puede registrarse ni agendar una cita.
-- **INV-2 — Una cita por franja:** ninguna franja admite más de una cita, incluso ante solicitudes simultáneas sobre la misma hora.
-- **INV-3 — Capacidad respetada:** el número de citas de un bloque nunca excede la capacidad configurada por el médico.
-- **INV-4 — Cada paciente ve solo lo suyo:** un paciente únicamente accede a su propia información y en ningún caso a la de otros pacientes.
-- **INV-5 — El consultorio ve a todos:** el médico y la recepcionista acceden a la información de todos los pacientes, a fin de contactarlos cuando sea necesario.
-- **INV-18 — La agenda es del médico:** la configuración de los bloques de atención y de su capacidad corresponde exclusivamente al médico.
-- **INV-19 — Una cita diaria por paciente:** un paciente no puede tener más de una cita en un mismo día.
-- **INV-20 — El administrador solo gestiona al personal:** el administrador crea y mantiene las cuentas del médico y de la recepcionista, y no accede a la información de los pacientes.
+- **INV-1 — Solo pacientes con ficha:** SI una persona ausente de la lista de pacientes con ficha intenta registrarse o agendar una cita, ENTONCES el backend deberá rechazar la solicitud.
+- **INV-2 — Una cita por franja:** SI llegan varias solicitudes de reserva para la misma franja, incluso simultáneas, ENTONCES el backend deberá confirmar una sola cita en esa franja.
+- **INV-3 — Capacidad respetada:** SI una reserva haría que un bloque supere la capacidad configurada por el médico, ENTONCES el backend deberá rechazar la reserva.
+- **INV-4 — Cada paciente ve solo lo suyo:** SI un paciente solicita información de otro paciente, ENTONCES el backend deberá denegar el acceso.
+- **INV-5 — El consultorio ve a todos:** El backend deberá permitir al médico y a la recepcionista consultar la información de todos los pacientes, para contactarlos cuando sea necesario.
+- **INV-18 — La agenda es del médico:** SI un usuario distinto del médico intenta configurar los bloques de atención o su capacidad, ENTONCES el backend deberá rechazar el cambio.
+- **INV-19 — Una cita diaria por paciente:** SI un paciente ya tiene una cita en una fecha, ENTONCES el backend deberá rechazar otra reserva del mismo paciente para esa fecha.
+- **INV-20 — El administrador solo gestiona al personal:**
+  - El backend deberá permitir al administrador crear y mantener las cuentas del médico y de la recepcionista.
+  - SI el administrador solicita información de un paciente, ENTONCES el backend deberá denegar el acceso.
 
 **Identidad y sesiones**
 
-- **INV-6 — Tokens de Keycloak:** toda autenticación y autorización se realiza mediante tokens emitidos por Keycloak.
-- **INV-7 — Segundo factor:** el inicio de sesión de todos los roles (paciente, recepcionista, médico y administrador) exige, además de la contraseña, un código generado por una aplicación de autenticación.
-- **INV-8 — Sesiones cortas:** los tokens tienen un tiempo de expiración corto, cuyo valor fija la arquitectura (OQ-10), y las cookies se emiten con los atributos HttpOnly y Secure.
+- **INV-6 — Tokens de Keycloak:** El backend deberá autenticar y autorizar cada solicitud solo con tokens emitidos por Keycloak.
+- **INV-7 — Segundo factor:** CUANDO un usuario de cualquier rol inicia sesión, Keycloak deberá exigir, además de la contraseña, un código de una aplicación de autenticación.
+- **INV-8 — Sesiones cortas:**
+  - Keycloak deberá emitir tokens con el tiempo de expiración corto que fije la arquitectura (OQ-10).
+  - El backend deberá emitir las cookies con los atributos HttpOnly y Secure.
 
 **Protección de datos**
 
-- **INV-9 — Entradas validadas:** todo dato ingresado por el usuario, ya sea mediante formularios, URL o API, se valida en tipo, longitud y formato y se sanea; toda consulta a la base de datos es parametrizada, a fin de prevenir ataques de inyección SQL, XML y XSS.
-- **INV-10 — Cifrado en tránsito:** toda comunicación se realiza mediante HTTPS con TLS 1.2 o superior; adicionalmente, la carga útil intercambiada entre el frontend y el backend se cifra con JWE.
-- **INV-11 — Cifrado en reposo:** los datos sensibles, según la definición de OQ-9, se almacenan cifrados en la base de datos y en disco, y las contraseñas, que custodia Keycloak, se almacenan mediante un algoritmo de hash seguro (bcrypt o Argon2), nunca en texto plano.
-- **INV-12 — Secretos fuera del código:** los secretos se gestionan en un servicio de secretos y nunca se incluyen en el repositorio.
+- **INV-9 — Entradas validadas:**
+  - CUANDO el backend recibe un dato del usuario por formulario, URL o API, el backend deberá validar su tipo, longitud y formato.
+  - El backend deberá sanear cada dato del usuario antes de usarlo, para prevenir la inyección XML y XSS.
+  - El backend deberá ejecutar cada consulta a la base de datos con parámetros, para prevenir la inyección SQL.
+- **INV-10 — Cifrado en tránsito:**
+  - Cada componente del sistema deberá comunicarse solo por HTTPS con TLS 1.2 o superior.
+  - Las aplicaciones web y móvil y el backend deberán cifrar con JWE la carga útil que intercambian.
+- **INV-11 — Cifrado en reposo:**
+  - El backend deberá almacenar cifrados los datos sensibles (OQ-9), en la base de datos y en disco.
+  - Keycloak deberá almacenar las contraseñas con un algoritmo de hash seguro (bcrypt o Argon2), nunca en texto plano.
+- **INV-12 — Secretos fuera del código:**
+  - Cada componente del sistema deberá obtener sus secretos del servicio de secretos.
+  - El equipo de desarrollo no deberá subir secretos al repositorio.
 
 **Auditoría, registros y errores**
 
-- **INV-13 — Huella de auditoría:** toda la información es objeto de auditoría, tanto en lectura como en modificación, con especial atención a la información sensible. Como mínimo se registra quién crea o modifica cada cuenta del personal, quién crea cada cita (paciente o recepcionista), quién modifica la lista de pacientes y quién consulta los datos de un paciente. El diseño que lo hace posible corresponde a la arquitectura (OQ-6).
-- **INV-14 — Logs sin datos sensibles:** se registran los eventos de seguridad, como los inicios de sesión fallidos y los cambios de permisos, y ningún registro contiene datos sensibles.
-- **INV-15 — Errores genéricos:** ante una falla, el usuario recibe un mensaje genérico que no expone rutas internas, versiones de software ni detalles de la base de datos.
+- **INV-13 — Huella de auditoría:** el diseño de la auditoría corresponde a la arquitectura (OQ-6).
+  - El backend deberá auditar cada lectura y cada modificación de información, con especial atención a la información sensible.
+  - Como mínimo, el backend deberá auditar el alta y el cambio de cada cuenta del personal y cada cambio en la lista de pacientes.
+  - Como mínimo, el backend deberá auditar quién crea cada cita (paciente o recepcionista) y quién consulta los datos de un paciente.
+- **INV-14 — Logs sin datos sensibles:**
+  - CUANDO ocurre un evento de seguridad, como un inicio de sesión fallido o un cambio de permisos, el backend deberá registrarlo en los logs.
+  - El backend no deberá escribir datos sensibles (OQ-9) en ningún log.
+- **INV-15 — Errores genéricos:** SI ocurre una falla, ENTONCES el sistema deberá mostrar al usuario un mensaje genérico, sin rutas internas, versiones ni detalles de la base de datos.
 
 **Construcción**
 
-- **INV-16 — Bilingüe sin textos fijos:** toda pantalla y todo correo electrónico están disponibles en español e inglés, sin textos visibles codificados de forma fija en el código fuente.
-- **INV-17 — Pruebas automatizadas siempre:** todo desarrollo incluye pruebas automatizadas de backend y frontend.
+- **INV-16 — Bilingüe sin textos fijos:**
+  - El sistema deberá ofrecer cada pantalla y cada correo electrónico en español y en inglés.
+  - El equipo de desarrollo deberá tomar todo texto visible de los recursos de localización, nunca de textos fijos en el código fuente.
+- **INV-17 — Pruebas automatizadas siempre:** El equipo de desarrollo deberá entregar cada cambio con pruebas automatizadas de backend y de frontend.
 
 ## Sustantivos compartidos y sistemas externos
 
@@ -201,11 +224,26 @@ flowchart TD
     H --> I[Correo al paciente y al médico · E05]
 ```
 
+## Matriz de capacidades
+
+Cada capacidad es una función duradera del producto; las épicas son las entregas que la construyen. Una capacidad puede repartirse entre una épica inicial y otra posterior que la amplía.
+
+| ID | Capacidad | Épicas responsables | OKR que mueve |
+|---|---|---|---|
+| CAP-1 | **Personal del consultorio:** cuentas del médico y de la recepcionista, administradas por el administrador | E01 | OKR-1, OKR-2, OKR-3, OKR-4 |
+| CAP-2 | **Acceso seguro con segundo factor:** inicio de sesión de todos los roles | E01, E03 | OKR-1, OKR-2, OKR-3 |
+| CAP-3 | **Lista de pacientes con ficha:** habilita el acceso al resto del sistema | E02 | OKR-1, OKR-2, OKR-3 |
+| CAP-4 | **Registro del paciente:** creación de la cuenta, condicionada a la lista | E03 | OKR-1, OKR-6 |
+| CAP-5 | **Agenda y disponibilidad:** bloques de atención y cálculo de franjas | E04 | OKR-1, OKR-6 |
+| CAP-6 | **Ciclo de vida de la cita:** reserva y, después, cancelación, reprogramación e inasistencias | E05, E06 | OKR-1, OKR-6 |
+| CAP-7 | **Notificaciones por correo:** confirmación y, después, recordatorios | E05, E07 | OKR-5 |
+
 ## Mapa de épicas
 
 La implementación comienza por **E01**, por tres motivos: no depende de ninguna otra épica, es la de menor tamaño y es la primera que persiste información, de modo que valida por primera vez la base de seguridad completa. Su aceptación constituye además la condición de continuidad del caso establecida en el brief. E01 es también la épica que presenta mayor incertidumbre para el responsable de la prueba de concepto (véase R-1), razón adicional para abordarla en primer lugar.
 
-### E01 — Personal del consultorio
+### E01: Personal del consultorio
+- **Capacidades:** CAP-1, CAP-2.
 - **Alcance:** administración, por parte del administrador, de las cuentas del médico y de la recepcionista con sus datos básicos (nombres completos, correo electrónico y teléfono), e inicio de sesión del personal con segundo factor.
 - **Criterio de aceptación de la épica:** el administrador crea la cuenta del médico y la de la recepcionista; ambos inician sesión con segundo factor, y el registro de auditoría identifica a quien creó cada cuenta.
 - **Resultados que impulsa:** OKR-1, OKR-2, OKR-3 y OKR-4. Por ser la primera épica que persiste información, valida por primera vez la base de seguridad completa: tokens de Keycloak, cifrado JWE, validación de entradas, cifrado en reposo y auditoría.
@@ -215,13 +253,15 @@ Reservado para esta épica:
 - «Solo existe una cuenta de administrador, debe existir una pantalla que crear el médico y recepcionista. Con la información básica de cada uno: nombres completos, dirección de correo electrónico, teléfono.»
 - «De todos los campos se debe realizar validaciones como: tipo de dato, longitud, expresiones regulares.»
 
-### E02 — Pacientes con ficha
+### E02: Pacientes con ficha
+- **Capacidades:** CAP-3.
 - **Alcance:** administración, por parte del médico o de la recepcionista, de la lista de pacientes con ficha médica, que habilita el acceso al resto del sistema. Cada paciente de la lista registra un correo electrónico válido (OQ-1).
 - **Criterio de aceptación de la épica:** el alta de un paciente por parte de la recepcionista deja al paciente habilitado, y el registro de auditoría identifica a quien efectuó el alta y a quienes consultaron sus datos.
 - **Resultados que impulsa:** OKR-1, OKR-2 y OKR-3.
 - **Dependencias:** la autenticación del personal (E01).
 
-### E03 — Registro y acceso
+### E03: Registro y acceso
+- **Capacidades:** CAP-2, CAP-4.
 - **Alcance:** creación de la cuenta del paciente, condicionada a que su número de identificación conste en la lista de pacientes con ficha, con los datos nombre, alias, identificación, correo, celular y contraseña; e inicio de sesión con segundo factor.
 - **Criterio de aceptación de la épica:** un paciente incluido en la lista completa su registro e inicia sesión, y una persona no incluida en ella no logra registrarse (INV-1).
 - **Resultados que impulsa:** OKR-1, OKR-2, OKR-3 y OKR-6.
@@ -230,7 +270,8 @@ Reservado para esta épica:
 Reservado para esta épica:
 - Consentimiento explícito del paciente para el tratamiento de sus datos de salud y aviso de privacidad visible en el registro, como cumplimiento demostrativo de la LOPDP (OQ-4).
 
-### E04 — Agenda del médico
+### E04: Agenda del médico
+- **Capacidades:** CAP-5.
 - **Alcance:** configuración, exclusiva del médico, de los bloques de atención por día de la semana y horario (mañana o tarde), con su capacidad máxima de pacientes; y cálculo de las franjas disponibles para una fecha determinada.
 - **Criterio de aceptación de la épica:** una vez configurado un bloque, la consulta de disponibilidad de la fecha correspondiente presenta franjas de 30 minutos cuyo número no excede la capacidad definida (INV-3).
 - **Resultados que impulsa:** OKR-1, OKR-2, OKR-3 y OKR-6.
@@ -240,7 +281,8 @@ Reservado para esta épica:
 - El médico indica «los días que va en los 2 horarios (mañana y tarde) y hasta cuántos pacientes puede atender en cada horario».
 - Si no hay hora en la fecha pedida, se indica otra fecha.
 
-### E05 — Agendamiento con confirmación
+### E05: Agendamiento con confirmación
+- **Capacidades:** CAP-6, CAP-7.
 - **Alcance:** reserva de una franja disponible por parte del paciente o, en su nombre, de la recepcionista; confirmación inmediata de la cita con notificación por correo al paciente y al médico; y consulta de la agenda diaria por parte del médico.
 - **Criterio de aceptación de la épica:** ante dos solicitudes simultáneas sobre la misma franja, solo una se confirma (INV-2), y el correo de confirmación se entrega dentro de la banda establecida en OKR-5.
 - **Resultados que impulsa:** OKR-1, OKR-2, OKR-3, OKR-5 y OKR-6.
@@ -250,11 +292,13 @@ Reservado para esta épica:
 - «La notificación de agendamiento también le debe llegar al doctor», porque conoce a sus pacientes y sabe con quién se demorará más. Solo lo mantiene enterado: no hace nada en el sistema con ella.
 - El médico revisa quiénes vienen y a qué hora el día de consulta.
 
-### E06 — Cambios a la cita
+### E06: Cambios a la cita
+- **Capacidades:** CAP-6.
 - **Alcance:** cancelación y reprogramación de citas, y registro de inasistencias. Su detalle se define en la Epic Inception correspondiente.
 - **Dependencias:** el agendamiento (E05).
 
-### E07 — Recordatorios
+### E07: Recordatorios
+- **Capacidades:** CAP-7.
 - **Alcance:** envío de un recordatorio por correo el día anterior a la cita, o inmediatamente después de la confirmación cuando la cita es para el mismo día. Su detalle se define en la Epic Inception correspondiente.
 - **Dependencias:** el agendamiento y las confirmaciones por correo (E05).
 
