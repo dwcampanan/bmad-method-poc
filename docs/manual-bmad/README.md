@@ -4,6 +4,13 @@ Guía para que un desarrollador que no conoce BMad Method pueda tomar este proye
 
 El caso de estudio es el sistema de agendamiento de citas de un consultorio médico (backend .NET 10, frontend Angular, app móvil Blazor).
 
+## Empieza aquí
+
+Antes de la primera fase, lee estos dos documentos. Explican los patrones que siguen todos los agentes y el vocabulario de lo que van produciendo:
+
+- [Fundamentos: los patrones de BMad Method](00-fundamentos.md): documentación como especificación, árbol de altitudes, prueba de acoplamiento, Epic Inception, EARS y claridad, OKR e invariantes, IDs y trazabilidad, facilitación con plantillas, agentes por disciplina, y los patrones de diseño, arquitectura, desarrollo y validación.
+- [Glosario](glosario.md): qué significan EARS, OKR, INV, CAP, OQ, UJ, SOT, Epic Inception y los demás términos, prefijos, archivos y estados.
+
 ## Fases
 
 | Fase | Agente | Documento | Guía |
