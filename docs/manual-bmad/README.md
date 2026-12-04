@@ -23,4 +23,14 @@ El caso de estudio es el sistema de agendamiento de citas de un consultorio méd
 
 - **Desinstalar un módulo deja sus respuestas en `_bmad/config.toml`.** Después de quitar TEA, la sección `[modules.tea]` siguió en el archivo. Ninguna herramienta de BMad la limpia: `modules.py remove tea` responde `unknown-module` porque el módulo ya no está, y el limpiador de restos de v6 no la marca. Pídele a `/bmad` que borre la sección (editar `modules.<code>.<key>` en ese archivo es la vía que admite su guía de setup) y que luego corra el chequeo de estado para confirmar que la instalación queda sana.
 
+- **`npx skills update` convierte las skills en enlaces a `.agents/skills/`.** Al actualizar a BMad 7.2.0, cada carpeta de `.claude/skills/` pasó a ser un enlace con ruta absoluta a una copia en `.agents/skills/`, aunque Git las guardaba como archivos reales. `npx skills install --copy` deja igual los enlaces. Borrar `.agents/` sin más vacía las skills, y un commit las registra como borradas. Después de cada `update` o `install`, reemplaza cada enlace por una copia real y recién entonces borra `.agents/`:
+
+  ```bash
+  cd .claude/skills
+  for l in $(find . -maxdepth 1 -type l); do n=${l#./}; t=$(readlink "$n"); rm "$n"; cp -r "$t" "$n"; done
+  cd ../.. && rm -rf .agents
+  ```
+
+  Antes del commit, confirma con `git status` que no aparece ningún archivo borrado (`D`) en `.claude/skills/`. Pídele a `/bmad` el chequeo de estado para verificar la instalación.
+
 - **En Windows, el motor de facilitación falla sin avisar al calcular su carpeta temporal.** Las instrucciones de `bmad-facilitate` invocan `python3`, que en Windows suele ser un alias de Microsoft Store que no ejecuta nada. La ruta queda vacía y la plantilla combinada se escribe en la raíz de la unidad (`D:\template.md`). Si el agente se equivoca así, pídele que use `uv run python`, que siempre está disponible porque BMad depende de `uv`, y borra el archivo suelto.
