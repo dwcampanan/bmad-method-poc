@@ -143,6 +143,8 @@ Métrica de contrapeso: número de pruebas que fallan de forma intermitente en C
 - Decision: 2026-12-24 — La arquitectura base resuelve OQ-5 (AD-4), OQ-6 (AD-7), OQ-8 (AD-9, AD-10, AD-17), OQ-9 (AD-8) y OQ-10 (AD-13).
 - Decision: 2026-12-24 — «Inyección SQL» en INV-9 y OKR-1 se prueba como inyección NoSQL, porque la base es MongoDB (AD-5 y convenciones de la arquitectura base).
 - Decision: 2026-12-24 — La iniciativa se cierra con E01 a E05 aceptadas en la banda Bueno; antes del cierre, E06 y E07 se construyen o se descartan con su motivo.
+- Decision: 2026-12-24 — El corte en épicas adopta el mapa del PRD con un cambio: E07 espera también a E06, para no recordar citas canceladas o reprogramadas.
+- Decision: 2026-12-24 — E01 decide en su Epic Inception si crea la base de la app móvil; si no, la crea E03 y E04 la espera.
 - Open question: OQ-1 — ¿qué correo prevalece cuando el paciente tiene cuenta y su correo difiere del de la lista? Responsable: Epic Inception de E03.
 - Open question: OQ-3 — ¿cómo se tratan las inasistencias y existe un plazo mínimo para cancelar o reprogramar? Responsable: Epic Inception de E06.
 - Open question: OQ-7 — ¿qué pasa con las citas confirmadas cuando el médico reduce o elimina un bloque? Responsable: Epic Inception de E04.

@@ -1,0 +1,70 @@
+# Épicas de la iniciativa, en orden de construcción. Adoptadas del mapa de épicas del PRD.
+
+[[epic]]
+id = 1
+slug = "epic-personal-del-consultorio"
+title = "Personal del consultorio"
+description = "El administrador crea las cuentas del médico y de la recepcionista, y ambos inician sesión con segundo factor sobre la base de seguridad completa."
+covers = ["E01", "CAP-1", "CAP-2"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4"]
+
+[[epic]]
+id = 2
+slug = "epic-pacientes-con-ficha"
+title = "Pacientes con ficha"
+description = "El médico o la recepcionista administran la lista de pacientes con ficha, y cada paciente de la lista queda habilitado para usar el sistema."
+covers = ["E02", "CAP-3"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4"]
+after = [{ epic = 1, needs = "la autenticación del personal" }]
+
+[[epic]]
+id = 3
+slug = "epic-registro-y-acceso"
+title = "Registro y acceso"
+description = "Un paciente de la lista crea su cuenta e inicia sesión con segundo factor, y una persona fuera de la lista no logra registrarse."
+covers = ["E03", "CAP-2", "CAP-4"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-6"]
+after = [{ epic = 2, needs = "la lista de pacientes con ficha" }]
+
+[[epic]]
+id = 4
+slug = "epic-agenda-del-medico"
+title = "Agenda del médico"
+description = "El médico configura sus bloques de atención y su capacidad, y el sistema calcula las franjas disponibles de una fecha."
+covers = ["E04", "CAP-5"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-6"]
+after = [{ epic = 1, needs = "la autenticación del médico" }]
+
+[[epic]]
+id = 5
+slug = "epic-agendamiento-con-confirmacion"
+title = "Agendamiento con confirmación"
+description = "El paciente, o la recepcionista en su nombre, reserva una franja disponible, y el paciente y el médico reciben la confirmación por correo."
+covers = ["E05", "CAP-6", "CAP-7"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-5", "OKR-6"]
+after = [
+  { epic = 2, needs = "la lista de pacientes con ficha" },
+  { epic = 3, needs = "las cuentas de paciente" },
+  { epic = 4, needs = "el cálculo de disponibilidad" },
+]
+
+[[epic]]
+id = 6
+slug = "epic-cambios-a-la-cita"
+title = "Cambios a la cita"
+description = "Una cita confirmada se cancela o se reprograma y libera su franja, y las inasistencias quedan registradas."
+covers = ["E06", "CAP-6"]
+okrs = ["OKR-4"]
+after = [{ epic = 5, needs = "el agendamiento" }]
+
+[[epic]]
+id = 7
+slug = "epic-recordatorios"
+title = "Recordatorios"
+description = "El paciente recibe un recordatorio por correo el día anterior a su cita, o tras la confirmación si la cita es para el mismo día."
+covers = ["E07", "CAP-7"]
+okrs = ["OKR-4"]
+after = [
+  { epic = 5, needs = "el agendamiento y las confirmaciones por correo" },
+  { epic = 6, needs = "los estados de cita cancelada y reprogramada" },
+]
