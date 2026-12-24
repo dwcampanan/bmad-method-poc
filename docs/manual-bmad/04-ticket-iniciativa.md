@@ -57,7 +57,7 @@ BMad desaconseja las historias solo de preparación: lo normal es incluir ese tr
 ## Qué encontró Sofia al cruzar los documentos
 
 - **Un dato sin dueño:** la arquitectura envía los correos en el idioma preferido del destinatario, pero el PRD no dice dónde se registra. Queda para John.
-- **Una verificación imposible:** el paso 2 de la preparación de ambientes pide abrir el Gateway, que se construye después. Queda para Winston.
+- **Una verificación imposible:** el paso 2 de la preparación de ambientes pide abrir el Gateway, que se construye después. Winston ya lo corrigió en la arquitectura base: el certificado se prueba con un servidor temporal de OpenSSL.
 - **Una referencia obsoleta:** OKR-3 cita `bmad-build`, reemplazada por Amelia (`bmad-agent-dev`). Sofia lo copió tal cual, porque el cambio le corresponde a John en el PRD.
 
 ## Dividir la iniciativa en épicas
@@ -85,7 +85,7 @@ after = [
 
 **Cada épica nace delgada** (`refined: false`): resultado, OKR, invariantes, límites, criterio de terminado y las notas «Reservado para esta épica» del PRD. No lleva requisitos `E0X-REQ-xx` ni historias de producto; eso se escribe en su Epic Inception.
 
-**Una entrada puede nacer con una pregunta pendiente.** La preparación de ambientes lleva el campo `unknown`, con la pregunta que Winston debe resolver antes de que alguien la empiece.
+**Una entrada puede nacer con una pregunta pendiente.** La preparación de ambientes lleva el campo `unknown`, con la pregunta que Winston debía resolver antes de que alguien la empezara. Resuelta la pregunta, Sofia cierra el campo.
 
 ## Problemas conocidos
 
@@ -101,7 +101,6 @@ after = [
 
 ## Siguiente paso
 
-1. Resuelve con Winston contra qué servicio se verifica el certificado en el paso 2 de AD-17.
-2. Detalla con Sofia la entrada de preparación de ambientes y prepáralos.
-3. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
-4. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.
+1. Pide a Sofia que cierre la pregunta del paso 2 de AD-17 y detalle la entrada de preparación de ambientes; luego prepáralos.
+2. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
+3. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.

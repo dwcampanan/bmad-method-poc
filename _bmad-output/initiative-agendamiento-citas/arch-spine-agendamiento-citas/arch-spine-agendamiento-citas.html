@@ -406,7 +406,7 @@ svg text{font-family:system-ui,"Segoe UI",sans-serif}
 <p class="lead">Lista que ejecuta el desarrollador con asesoramiento de arquitectura antes de la primera historia de E01 (<a class="adref" href="#ad-17">AD-17</a>). Cada paso deja su configuración en <code>deploy/compose/</code> y termina con su verificación.</p>
 <ol class="checklist">
 <li>Instalar Docker Desktop (contenedores Linux) en el equipo de desarrollo y en la máquina Windows de QA<span class="ver"><code>docker compose version</code> responde</span></li>
-<li>Generar la CA del ambiente y los certificados de cada contenedor con el script de <code>deploy/compose/certs/</code>; confiar la CA en la máquina<span class="ver">El navegador abre el Gateway sin advertencia de certificado</span></li>
+<li>Generar la CA del ambiente y los certificados de cada contenedor con el script de <code>deploy/compose/certs/</code>; confiar la CA en la máquina<span class="ver"><code>openssl verify -CAfile &lt;CA&gt; -verify_hostname &lt;servicio&gt;</code> acepta cada certificado; el navegador abre sin advertencia un servidor temporal (<code>openssl s_server -www</code>) que usa el certificado del Gateway</span></li>
 <li>Levantar <code>postgres</code> y luego Infisical; crear el proyecto <code>agendamiento</code>, los entornos <code>dev</code> y <code>qa</code>, y una identidad de máquina para el Api y otra para el Gateway<span class="ver">El SDK lee un secreto de prueba con cada identidad</span></li>
 <li>Levantar MongoDB con TLS, autenticación y <code>keyFile</code>; iniciar el <em>replica set</em>; crear el usuario de la aplicación con permisos solo sobre su base<span class="ver"><code>rs.status()</code> muestra un primario; una transacción de prueba confirma</span></li>
 <li>Generar la clave maestra de CSFLE y la clave privada de JWE, y guardarlas en Infisical junto con la cadena de conexión de MongoDB<span class="ver">Una prueba cifra y descifra un campo con la clave de Infisical</span></li>
@@ -414,6 +414,7 @@ svg text{font-family:system-ui,"Segoe UI",sans-serif}
 <li>Levantar Mailpit con TLS y el collector de OpenTelemetry<span class="ver">Un correo de prueba por SMTP aparece en la API de Mailpit; el collector recibe una traza de prueba</span></li>
 <li>Repetir en QA desde los mismos archivos, con secretos del entorno <code>qa</code><span class="ver">Los pasos 2 a 7 se verifican en la máquina de QA</span></li>
 </ol>
+<p>El Gateway todavía no existe durante la preparación, por eso el paso 2 prueba su certificado con un servidor temporal. La historia de E01 que crea el Gateway comprueba que el navegador lo abre sin advertencia de certificado.</p>
 <p><strong>Envoltura operativa:</strong> no hay SLO de producción ni costos medidos, porque todo es local y de código abierto. Respaldo de QA: <code>mongodump</code> diario del volumen. Antes de entregar cada historia: build sin advertencias, pruebas en verde con la de arquitectura incluida, y las pruebas negativas de OKR-1 para cada endpoint nuevo.</p>
 
 <h3 id="repositorio">Estructura mínima del repositorio</h3>
