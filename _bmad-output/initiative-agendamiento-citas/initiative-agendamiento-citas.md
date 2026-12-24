@@ -150,7 +150,7 @@ Métrica de contrapeso: número de pruebas que fallan de forma intermitente en C
 - Open question: OQ-7 — ¿qué pasa con las citas confirmadas cuando el médico reduce o elimina un bloque? Responsable: Epic Inception de E04.
 - Open question: OQ-4 — ¿cómo se cumplen los derechos del titular, la notificación de vulneraciones, la conservación y la transferencia internacional de la LOPDP? Responsable: responsable de la prueba de concepto, con validación legal, antes de una liberación real.
 - Open question: ¿dónde se registra el idioma preferido de quien recibe un correo, incluido el paciente sin cuenta? La arquitectura base lo usa para los correos (INV-16), pero el PRD no lo define. Responsable: John, antes de la Epic Inception de E02.
-- Open question: ¿contra qué servicio se verifica el certificado en el paso 2 de la preparación de ambientes? La lista pide abrir el Gateway, que se construye después, en E01. Responsable: Winston, antes de empezar la preparación.
+- Decision: 2026-12-24 — El paso 2 de la preparación de ambientes prueba el certificado del Gateway con un servidor temporal de OpenSSL (AD-17). La historia de E01 que crea el Gateway comprueba que el navegador lo abre sin advertencia.
 - Open question: `AGENTS.md` pide user-secrets en desarrollo y AD-9 los limita a las credenciales de la identidad de máquina de Infisical. Responsable: `bmad-project-context`, antes de la primera historia.
 - Parked: proveedor de correo real con SPF, DKIM y DMARC (R-4), y KMS remoto para la clave maestra de cifrado; se revisan antes de una liberación real.
 - Parked: análisis dinámico con OWASP ZAP, banda Excelente de pruebas negativas; se revisa después de E05.

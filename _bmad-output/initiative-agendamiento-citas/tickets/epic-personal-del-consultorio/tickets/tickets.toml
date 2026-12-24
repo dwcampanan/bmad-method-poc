@@ -13,5 +13,4 @@ references = ["architecture — _bmad-output/initiative-agendamiento-citas/arch-
 after = []
 hitl = true
 risk = "high"
-unknown = "¿Contra qué servicio se verifica el certificado en el paso 2, si el Gateway todavía no existe? Lo resuelve Winston."
 refine = true
