@@ -145,6 +145,7 @@ Métrica de contrapeso: número de pruebas que fallan de forma intermitente en C
 - Decision: 2026-12-24 — La iniciativa se cierra con E01 a E05 aceptadas en la banda Bueno; antes del cierre, E06 y E07 se construyen o se descartan con su motivo.
 - Decision: 2026-12-24 — El corte en épicas adopta el mapa del PRD con un cambio: E07 espera también a E06, para no recordar citas canceladas o reprogramadas.
 - Decision: 2026-12-24 — E01 decide en su Epic Inception si crea la base de la app móvil; si no, la crea E03 y E04 la espera.
+- Decision: 2026-12-24 — La arquitectura base admite dos excepciones: los secretos de arranque quedan fuera del servicio de secretos (INV-12, AD-9), y el tramo entre `infisical-proxy` e Infisical va sin TLS (INV-10, AD-15).
 - Open question: OQ-1 — ¿qué correo prevalece cuando el paciente tiene cuenta y su correo difiere del de la lista? Responsable: Epic Inception de E03.
 - Open question: OQ-3 — ¿cómo se tratan las inasistencias y existe un plazo mínimo para cancelar o reprogramar? Responsable: Epic Inception de E06.
 - Open question: OQ-7 — ¿qué pasa con las citas confirmadas cuando el médico reduce o elimina un bloque? Responsable: Epic Inception de E04.
