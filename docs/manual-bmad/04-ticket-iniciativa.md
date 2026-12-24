@@ -1,6 +1,6 @@
 # Fase 4 — Tickets: el ticket de la iniciativa con Sofia
 
-> **Estado:** ticket aprobado el 2026-12-24. Está en [`initiative-agendamiento-citas.md`](../../_bmad-output/initiative-agendamiento-citas/initiative-agendamiento-citas.md). La división en épicas E01–E07 es el paso siguiente.
+> **Estado:** ticket aprobado el 2026-12-24. Está en [`initiative-agendamiento-citas.md`](../../_bmad-output/initiative-agendamiento-citas/initiative-agendamiento-citas.md). Las épicas E01–E07 se crearon el mismo día, en [`tickets/`](../../_bmad-output/initiative-agendamiento-citas/tickets/).
 
 El PRD dice *qué* construir y la arquitectura base, *cómo*. El **ticket de la iniciativa** los une en un contrato breve del que cuelgan las épicas y las historias. Lo escribe Sofia, la product owner (`/bmad-agent-po`).
 
@@ -60,10 +60,38 @@ BMad desaconseja las historias solo de preparación: lo normal es incluir ese tr
 - **Una verificación imposible:** el paso 2 de la preparación de ambientes pide abrir el Gateway, que se construye después. Queda para Winston.
 - **Una referencia obsoleta:** OKR-3 cita `bmad-build`, reemplazada por Amelia (`bmad-agent-dev`). Sofia lo copió tal cual, porque el cambio le corresponde a John en el PRD.
 
+## Dividir la iniciativa en épicas
+
+Con el ticket aprobado, pídele a Sofia que divida la iniciativa. Si el PRD trae un mapa de épicas, lo adopta tal cual y te muestra el corte una sola vez para confirmarlo.
+
+| Épica | Espera a |
+|---|---|
+| E01 Personal del consultorio | — |
+| E02 Pacientes con ficha | E01 |
+| E03 Registro y acceso | E02 |
+| E04 Agenda del médico | E01 |
+| E05 Agendamiento con confirmación | E02, E03 y E04 |
+| E06 Cambios a la cita | E05 |
+| E07 Recordatorios | E05 y **E06** |
+
+**Ejemplo de un ajuste al mapa:** el PRD solo hacía esperar E07 a E05. Sofia propuso que esperara también a E06, para no enviar recordatorios de citas canceladas o reprogramadas. El cambio quedó como `Decision:` en el ticket. Cada dependencia dice qué necesita:
+
+```toml
+after = [
+  { epic = 5, needs = "el agendamiento y las confirmaciones por correo" },
+  { epic = 6, needs = "los estados de cita cancelada y reprogramada" },
+]
+```
+
+**Cada épica nace delgada** (`refined: false`): resultado, OKR, invariantes, límites, criterio de terminado y las notas «Reservado para esta épica» del PRD. No lleva requisitos `E0X-REQ-xx` ni historias de producto; eso se escribe en su Epic Inception.
+
+**Una entrada puede nacer con una pregunta pendiente.** La preparación de ambientes lleva el campo `unknown`, con la pregunta que Winston debe resolver antes de que alguien la empiece.
+
 ## Problemas conocidos
 
 - **Los títulos de sección quedan en inglés.** `tickets.py` busca `Capabilities`, `OKRs`, `Invariants` y `Notes` por ese nombre; el contenido va en español. También quedan en inglés las marcas `Open question:`, `Parked:` y `Unknown:`, que el script lee.
 - **`tickets.py trace` marca todo sin cubrir.** Antes de crear las épicas, muestra cada capacidad en `uncovered_ids`, cada OKR en `unmapped_okrs` y `clean: false`. Es lo esperado: todavía no hay épicas que los cubran.
+- **`trace` vuelve a dar `clean: false` cuando una épica recibe su primera entrada.** Al agregar la preparación de ambientes, E01 mostró sus cuatro OKR en `unmapped_okrs`. Se corrige al planificar sus historias de producto, en la Epic Inception.
 
 ## Recomendaciones para otro desarrollador
 
@@ -73,7 +101,7 @@ BMad desaconseja las historias solo de preparación: lo normal es incluir ese tr
 
 ## Siguiente paso
 
-1. Divide la iniciativa en las épicas E01–E07 con Sofia, incluida la entrada de preparación de ambientes en E01.
-2. Resuelve con Winston la verificación del paso 2 y prepara los ambientes (AD-17).
+1. Resuelve con Winston contra qué servicio se verifica el certificado en el paso 2 de AD-17.
+2. Detalla con Sofia la entrada de preparación de ambientes y prepáralos.
 3. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
 4. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.
