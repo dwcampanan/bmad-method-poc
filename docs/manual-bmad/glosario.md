@@ -60,6 +60,7 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | **BFF** | *Backend for Frontend*: servidor que hace el login en nombre del navegador, guarda los tokens y solo le entrega una cookie de sesión. Aquí vive en `Agendamiento.Gateway` (AD-2). |
 | **JWE** | *JSON Web Encryption*: cifrado de la carga útil de una solicitud o respuesta, además de TLS. Aquí, entre las aplicaciones y el Gateway (AD-4). |
 | **CSFLE** | *Client-Side Field Level Encryption*: el backend cifra cada campo sensible antes de escribirlo en MongoDB, y la base nunca ve el valor (AD-8). |
+| **Secreto de arranque** | Secreto que un contenedor de terceros necesita antes de que funcione el servicio de secretos, como la clave de cifrado de Infisical. Vive en archivos locales que Git ignora (AD-9). |
 | **Outbox** (bandeja de salida) | Patrón que guarda el mensaje por enviar en la misma transacción que el cambio, y un proceso aparte lo envía después. Evita citas sin correo y correos sin cita (AD-11). |
 
 ## El árbol de trabajo

@@ -91,12 +91,25 @@ after = [
 
 Al detallar una entrada, Sofia escribe un requisito por comportamiento y una prueba para cada uno. Ese ejercicio muestra lo que los documentos anteriores no resolvieron. En la [historia de ambientes](<../../_bmad-output/initiative-agendamiento-citas/tickets/epic-personal-del-consultorio/tickets/story-los-ambientes-de-desarrollo-y-qa-estan-listos.md>) aparecieron dos huecos de la arquitectura:
 
-| Requisito que se intentó probar | Hueco encontrado |
-|---|---|
-| Los secretos viven en Infisical (AD-9) | Infisical y PostgreSQL necesitan claves y contraseñas antes de que Infisical funcione |
-| El administrador inicia sesión en QA con segundo factor | El navegador debe llegar a Keycloak, pero en QA solo el Gateway publica un puerto (AD-15) |
+| Requisito que se intentó probar | Hueco encontrado | Cómo lo resolvió Winston |
+|---|---|---|
+| Los secretos viven en Infisical (AD-9) | Infisical y PostgreSQL necesitan claves y contraseñas antes de que Infisical funcione | Un script genera los secretos de arranque por ambiente, en archivos que Git ignora (AD-9) |
+| El administrador inicia sesión en QA con segundo factor | El navegador debe llegar a Keycloak, pero en QA solo el Gateway publica un puerto (AD-15) | El Gateway sirve Keycloak en un tercer origen, sin su administración (AD-15) |
 
-Sofia no elige la respuesta, porque le corresponde a Winston. Deja cada hueco como `Unknown:` en las notas de la historia, que sigue en `refined: false` y no puede empezar hasta resolverlos.
+Sofia no elige la respuesta, porque le corresponde a Winston. Deja cada hueco como `Unknown:` en las notas de la historia, que sigue en `refined: false` y no puede empezar hasta resolverlos. Winston los resuelve en la arquitectura base, y Sofia actualiza la historia y cierra cada `Unknown:`.
+
+**Resolver un hueco puede revelar otro.** Al verificar la documentación, Winston encontró que la imagen de Infisical no sirve TLS. Agregó un `nginx` delante y registró el tramo sin cifrar como excepción a INV-10.
+
+**Una excepción a una invariante la aceptas tú.** Las invariantes no admiten cumplimiento parcial, así que ningún agente puede relajarlas en silencio. Al actualizar la historia, Sofia mostró las dos excepciones de Winston y pidió aprobarlas:
+
+| Invariante | Excepción | Motivo |
+|---|---|---|
+| INV-12, secretos fuera del código | Los secretos de arranque quedan fuera de Infisical | Se necesitan antes de que Infisical funcione |
+| INV-10, cifrado en tránsito | El tramo entre `infisical-proxy` e Infisical va sin TLS | La imagen de Infisical no sirve TLS |
+
+Quedaron como `Decision:` en el ticket de la iniciativa. Falta que John las refleje en el PRD.
+
+**Aprobada la historia, pasa a `refined: true`,** y `tickets.py next` la muestra en `ready_to_start`.
 
 ## Problemas conocidos
 
@@ -112,6 +125,6 @@ Sofia no elige la respuesta, porque le corresponde a Winston. Deja cada hueco co
 
 ## Siguiente paso
 
-1. Resuelve con Winston los dos huecos de la historia de ambientes, apruébala con Sofia y prepara los ambientes.
-2. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
-3. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.
+1. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
+2. Construye la historia de ambientes con Amelia (`/bmad-agent-dev`); los pasos manuales los hace una persona.
+3. Pide a John que refleje en el PRD las excepciones a INV-10 e INV-12 y que defina el idioma de los correos, antes de la Epic Inception de E02.

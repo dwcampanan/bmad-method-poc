@@ -5,7 +5,7 @@
 id = 1
 type = "story"
 title = "Los ambientes de desarrollo y QA están listos"
-description = "Los ambientes de desarrollo y QA corren con Keycloak, Infisical, MongoDB, Mailpit y el collector, con toda su configuración como código en deploy/compose/. Una persona instala Docker, confía los certificados y registra el segundo factor del administrador, con asesoría de arquitectura."
+description = "Los ambientes de desarrollo y QA corren con Keycloak, Infisical, MongoDB, PostgreSQL, Redis, Mailpit y el collector, con toda su configuración como código en deploy/compose/. Una persona instala Docker, confía los certificados, registra el segundo factor del administrador y guarda la copia de los secretos de arranque de QA, con asesoría de arquitectura."
 verify = "Los 8 pasos de la lista de preparación de ambientes (AD-17) pasan su verificación en el equipo de desarrollo y en la máquina de QA."
 invariants = ["INV-7", "INV-8", "INV-10", "INV-12"]
 context = ["_bmad-output/initiative-agendamiento-citas/arch-spine-agendamiento-citas/arch-spine-agendamiento-citas.md"]
