@@ -183,12 +183,7 @@ Los comandos de build y pruebas del backend, el frontend y la app móvil se agre
    2. [Glosario](docs/manual-bmad/glosario.md): EARS, OKR, INV, CAP, OQ y demás.
    3. [Fase 1 — Análisis](docs/manual-bmad/01-analisis-brief.md), [Fase 2 — Requerimientos](docs/manual-bmad/02-planificacion-prd.md), [Fase 3 — Arquitectura base](docs/manual-bmad/03-arquitectura-spine.md) y [Fase 4 — Ticket de la iniciativa](docs/manual-bmad/04-ticket-iniciativa.md).
 2. **Pregunta qué sigue.** En cualquier momento, `/bmad ¿qué sigue?` revisa el estado de los tickets y recomienda el próximo paso.
-3. **Siguiente paso concreto: actualiza `AGENTS.md`.** La arquitectura (AD-9) limita user-secrets a la credencial de Infisical y agrega los secretos de arranque, pero `AGENTS.md` todavía dice «user-secrets en desarrollo». Pídelo en un chat nuevo:
-
-   ```text
-   /bmad-agent-analyst actualiza AGENTS.md con bmad-project-context según la arquitectura base
-   ```
-4. **Después, prepara los ambientes de desarrollo y QA**, la primera entrada de E01. La historia ya está aprobada. Constrúyela con Amelia en otro chat nuevo; los pasos manuales los haces tú:
+3. **Siguiente paso concreto: prepara los ambientes de desarrollo y QA**, la primera entrada de E01. La historia ya está aprobada. Constrúyela con Amelia en otro chat nuevo; los pasos manuales los haces tú:
 
    ```text
    /bmad-agent-dev construye la historia 1.1, los ambientes de desarrollo y QA
@@ -215,7 +210,7 @@ El proyecto usa GitFlow con GitVersion. Las reglas completas están en [`AGENTS.
 - Las ramas de release y hotfix llevan la versión completa (`release/0.1.0`, nunca `release/0.1`).
 - No crees tags a mano ni fijes la versión: la calcula GitVersion. El producto arranca en `0.1.0`.
 - Commits y títulos de PR con [Conventional Commits](https://www.conventionalcommits.org/es/), en español e imperativo: `feat(api): agregar endpoint de agendamiento`. Usa `!` para una ruptura de contrato.
-- Nunca subas secretos ni cadenas de conexión: usa user-secrets en desarrollo.
+- Nunca subas secretos, cadenas de conexión ni certificados: los secretos viven en Infisical, también en desarrollo. User-secrets guarda solo la credencial para leer Infisical.
 - No subas archivos personales: `.claude/settings.local.json` y los `*.user.toml` ya están en `.gitignore`.
 
 ## Actualizar BMad
