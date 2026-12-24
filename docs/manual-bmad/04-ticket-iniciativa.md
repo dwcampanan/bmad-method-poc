@@ -114,7 +114,6 @@ Sofia no elige la respuesta, porque le corresponde a Winston. Deja cada hueco co
 
 ## Siguiente paso
 
-1. Pide a Sofia que actualice la historia de ambientes con las decisiones nuevas de AD-9 y AD-15 y cierre sus dos `Unknown:`. Apruébala.
-2. Resuelve con Winston el TLS de PostgreSQL, Redis y el collector (pregunta abierta de la arquitectura base, antes del paso 3) y prepara los ambientes.
-3. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
-4. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.
+1. Pide a Sofia que actualice la historia de ambientes con las decisiones nuevas de AD-9 y AD-15 y cierre sus dos `Unknown:`. Apruébala y prepara los ambientes.
+2. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
+3. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.

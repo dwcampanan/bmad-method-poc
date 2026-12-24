@@ -189,7 +189,7 @@ Los comandos de build y pruebas del backend, el frontend y la app móvil se agre
    /bmad-agent-po actualiza la historia de ambientes de E01 con las decisiones nuevas de AD-9 y AD-15 y cierra sus dos Unknown
    ```
 
-   Después, aprueba la historia. Winston resuelve el TLS de PostgreSQL, Redis y el collector antes del paso 3, y el desarrollador prepara los ambientes con la lista de AD-17.
+   Después, aprueba la historia, y el desarrollador prepara los ambientes con la lista de AD-17.
 4. **Antes de la primera historia, actualiza `AGENTS.md`.** La arquitectura (AD-9) deja user-secrets solo para la credencial de Infisical, y `AGENTS.md` todavía dice «user-secrets en desarrollo». Pídelo en un chat nuevo con `/bmad-agent-analyst actualiza AGENTS.md con bmad-project-context según la arquitectura base`.
 
 Reglas de trabajo con los agentes:

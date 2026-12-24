@@ -261,7 +261,11 @@ flowchart LR
 - **Rule:** El Gateway agrega los encabezados HSTS, CSP, `X-Content-Type-Options` y `frame-ancestors`, y no expone ninguna ruta de configuración de YARP.
 - **Rule:** Cada componente se comunica por TLS 1.2 o superior, también dentro de Docker (INV-10), con una única excepción: el tramo entre `infisical-proxy` e Infisical.
 - **Rule:** La imagen de Infisical no sirve TLS. Un contenedor `nginx` (`infisical-proxy`) termina TLS y es la única entrada a Infisical, que corre en una red interna compartida solo con ese proxy, PostgreSQL y Redis.
-- **Rule:** Un script de `deploy/compose/certs/` genera con OpenSSL una CA por ambiente y un certificado por contenedor (Gateway, Api, MongoDB, Keycloak, `infisical-proxy`, Mailpit). Ni la CA ni los certificados se suben al repositorio.
+- **Rule:** PostgreSQL, Redis y `otel-collector` rechazan toda conexión de red sin TLS: PostgreSQL solo admite entradas `hostssl` en `pg_hba.conf`, Redis desactiva su puerto sin TLS (`port 0`) y los receptores OTLP del collector exigen TLS.
+- **Rule:** Cada cliente verifica el certificado del servidor contra la CA del ambiente: Keycloak con `db-tls-mode=verify-server`; Infisical con `sslmode=verify-full` y `DB_ROOT_CERT` hacia PostgreSQL, y con `rediss://` y `NODE_EXTRA_CA_CERTS` hacia Redis; el Api y el Gateway con `OTEL_EXPORTER_OTLP_CERTIFICATE` hacia el collector. Ningún cliente desactiva esa verificación.
+- **Rule:** Los clientes no presentan certificado propio: en PostgreSQL y Redis se autentican con contraseña (Redis usa `tls-auth-clients no`), y al collector solo se llega por la red interna de Docker.
+- **Rule:** Un script de `deploy/compose/certs/` genera con OpenSSL una CA por ambiente y un certificado por contenedor (Gateway, Api, MongoDB, PostgreSQL, Redis, Keycloak, `infisical-proxy`, Mailpit y `otel-collector`). Ni la CA ni los certificados se suben al repositorio.
+- **Rule:** Un archivo montado desde Windows llega al contenedor con permisos abiertos, y PostgreSQL rechaza así su clave privada. El arranque del contenedor copia la clave a una ruta interna con permisos 0600 y el usuario del servicio como dueño; lo mismo aplica al `keyFile` de MongoDB.
 
 ### AD-16 — Telemetría según el estándar de la organización
 
@@ -336,11 +340,11 @@ Lista que ejecuta el desarrollador con asesoramiento de arquitectura antes de la
 |---|---|---|
 | 1 | Instalar Docker Desktop (contenedores Linux) en el equipo de desarrollo y en la máquina Windows de QA | `docker compose version` responde |
 | 2 | Generar la CA del ambiente y los certificados de cada contenedor con el script de `deploy/compose/certs/`; confiar la CA en la máquina; generar los secretos de arranque con su script (AD-9) | `openssl verify -CAfile <CA> -verify_hostname <servicio>` acepta cada certificado; el navegador abre sin advertencia un servidor temporal (`openssl s_server -www`) que usa el certificado del Gateway; `git status` no muestra ningún secreto ni certificado |
-| 3 | Levantar `postgres` y luego Infisical con `infisical-proxy`; crear el proyecto `agendamiento`, los entornos `dev` y `qa`, y una identidad de máquina para el Api y otra para el Gateway | El SDK lee por TLS un secreto de prueba con cada identidad |
+| 3 | Levantar `postgres` y Redis con TLS, y luego Infisical con `infisical-proxy`; crear el proyecto `agendamiento`, los entornos `dev` y `qa`, y una identidad de máquina para el Api y otra para el Gateway | El SDK lee por TLS un secreto de prueba con cada identidad; PostgreSQL y Redis rechazan una conexión sin TLS |
 | 4 | Levantar MongoDB con TLS, autenticación y `keyFile`; iniciar el *replica set*; crear el usuario de la aplicación con permisos solo sobre su base | `rs.status()` muestra un primario; una transacción de prueba confirma |
 | 5 | Generar la clave maestra de CSFLE y la clave privada de JWE, y guardarlas en Infisical junto con la cadena de conexión de MongoDB | Una prueba cifra y descifra un campo con la clave de Infisical |
 | 6 | Levantar Keycloak con su base en `postgres` y su URL pública definitiva, publicado en `127.0.0.1:443` por un archivo Compose de preparación y con su nombre en `hosts`; crear el realm, los cuatro roles, el cliente confidencial del Gateway, el cliente de cuenta de servicio del Api, la duración de tokens (AD-13) y la acción obligatoria de OTP; exportar el realm, sin secretos, a `deploy/compose/` | La cuenta del administrador inicia sesión con segundo factor en la URL pública de Keycloak |
-| 7 | Levantar Mailpit con TLS y el collector de OpenTelemetry | Un correo de prueba por SMTP aparece en la API de Mailpit; el collector recibe una traza de prueba |
+| 7 | Levantar Mailpit y el collector de OpenTelemetry, ambos con TLS | Un correo de prueba por SMTP aparece en la API de Mailpit; el collector recibe una traza de prueba por TLS y rechaza una sin TLS |
 | 8 | Repetir en QA desde los mismos archivos, con secretos de arranque propios y los del entorno `qa`; copiar los de arranque al gestor de contraseñas | Los pasos 2 a 7 se verifican en la máquina de QA; otro equipo de la red no puede conectarse a ningún servicio |
 
 El Gateway todavía no existe durante la preparación, por eso el paso 2 prueba su certificado con un servidor temporal. La historia de E01 que crea el Gateway retira el archivo Compose de preparación y comprueba que el navegador abre el Gateway y el inicio de sesión sin advertencia de certificado, que `/admin/` y `/realms/master/` se rechazan, y que la consola de Keycloak sigue disponible en `127.0.0.1`.
@@ -421,6 +425,5 @@ E01 construye la base de seguridad completa (BFF, JWE, CSFLE, auditoría, Infisi
 ## Preguntas abiertas
 
 - **Ticket de la preparación de ambientes:** dónde vive en el árbol (historia previa dentro de E01 o entrada del backlog). Lo decide Sofia (`bmad-agent-po`) antes de la Epic Inception de E01.
-- **TLS de PostgreSQL, Redis y el collector:** AD-15 exige TLS entre todos los componentes, pero su lista de certificados no los incluye. Lo decide Winston antes del paso 3 de la preparación de ambientes.
 - **`AGENTS.md` y los secretos de desarrollo:** la política actual dice «user-secrets en desarrollo», y AD-9 deja user-secrets solo para las credenciales de la identidad de máquina de Infisical. Hay que actualizar `AGENTS.md` con `bmad-project-context` antes de la primera historia.
 
