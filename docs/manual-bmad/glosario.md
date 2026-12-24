@@ -19,8 +19,8 @@ Todo ID se escribe con prefijo, guion y número, y va acompañado de un nombre c
 | Prefijo | Significa | Dónde nace | Quién lo usa después | Ejemplo en este proyecto |
 |---|---|---|---|---|
 | `OKR-N` | Resultado clave graduable, con bandas *Passable*, *Good* y *Excellent* | PRD de programa, iniciativa o épica (John) | Sofia lo asigna a una épica; Winston verifica sus decisiones contra él; la retrospectiva comprueba la medición | OKR-5: tiempo de entrega del correo de confirmación |
-| `INV-N` | Invariante: regla binaria (se cumple o no) que heredan todos los hijos | PRD (John) | Sofia la asigna a historias; `bmad-build` la congela en el plan; la revisión la verifica | INV-2: una cita por franja |
-| `CAP-N` | Capacidad duradera del producto, asignada a las épicas que la construyen | Matriz de capacidades del PRD de iniciativa (John) | Sofia la cubre con épicas; `bmad-build` la traza | CAP-6: ciclo de vida de la cita (E05 y E06) |
+| `INV-N` | Invariante: regla binaria (se cumple o no) que heredan todos los hijos | PRD (John) | Sofia la asigna a historias; Amelia la verifica al construir; la revisión la verifica | INV-2: una cita por franja |
+| `CAP-N` | Capacidad duradera del producto, asignada a las épicas que la construyen | Matriz de capacidades del PRD de iniciativa (John) | Sofia la cubre con épicas; Amelia la traza | CAP-6: ciclo de vida de la cita (E05 y E06) |
 | `E01`, `E02`… | Épica: unidad de entrega de una capacidad | Mapa de épicas del PRD (John) | Sofia crea `epic-<slug>/` con ese ID | E01: Personal del consultorio |
 | `E0X-REQ-xx` | Requisito EARS atómico de una épica | PRD de épica (John) o la épica refinada (Sofia) | Historias, plan, revisión y retrospectiva | Aparecerá en la Epic Inception de E01 (`E01-REQ-01`…) |
 | `REQ-NN` | Forma alternativa de numerar los requisitos EARS de una épica, sin el número de la épica | PRD de épica | Igual que `E0X-REQ-xx` | — (este proyecto usará `E0X-REQ-xx`) |
@@ -78,7 +78,7 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | **Reservado para esta épica** (*Saved for this epic*, *Seed Lot*) | Detalles de una sola épica que diste mientras se escribía el nivel padre, guardados en tus palabras para su Epic Inception. |
 | **Epic Inception** | Ceremonia de traspaso de producto a ingeniería: se refinan los requisitos, el `Done when` y las historias de una épica justo antes de construirla. |
 | ***Mini-Spine*** | Encabezado automático que genera una épica independiente (sin iniciativa) para fijar lo que normalmente heredaría del padre. |
-| **Preámbulo de 60 segundos** | Escaneo rápido del repositorio y confirmación de alcance que hace `bmad-build` cuando recibe texto libre sin ticket. |
+| **Spec rápida** | `spec-<slug>.md` breve que redacta Amelia cuando recibe texto libre sin ticket, antes de escribir código. Reemplaza al «preámbulo de 60 segundos» de `bmad-build`. |
 | **Promoción** | Mover una épica dentro de una iniciativa (o una iniciativa dentro de un programa) cuando aparece acoplamiento, sin rehacer trabajo. |
 | **Iniciativa activa** (`active_initiative`) | La iniciativa sobre la que trabajan los agentes. Se guarda por máquina en `_bmad/custom/config.user.toml`. |
 | **Backlog** | `_bmad-output/backlog/`: historias sueltas que no pertenecen a ninguna épica. |
@@ -114,9 +114,9 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | `context:` | Rutas de archivos que el agente de construcción debe leer (maquetas, contratos, secciones de `EXPERIENCE.md`). |
 | `sources:` | Entradas que un documento ya destiló; los agentes no las vuelven a leer. |
 | `companions:` | Documentos acompañantes de un contenedor (PRD, UX, arquitectura) que heredan los niveles inferiores. |
-| `parent:` | Contenedor padre de un ticket; `bmad-build` sube por esa cadena. |
+| `parent:` | Contenedor padre de un ticket; Amelia sube por esa cadena. |
 | `.memlog.md` | Registro de decisiones de Sofia, de solo agregar: autoridad sobre decisiones e IDs. |
-| `story-<slug>-plan.md` | Plan de construcción local de `bmad-build`: IDs trazados, archivos, tareas y pruebas. |
+| `<historia>-result.md` | Archivo de resultado que Amelia deja junto al ticket: estado, evidencia de verificación y decisiones (`Ruling:`). Reemplaza a `story-<slug>-plan.md` de `bmad-build`. |
 | `epic-<slug>-retrospective.md` | Resultado de `bmad-retrospective` al cerrar una épica. |
 | `deferred-work.md` | Problemas encontrados de paso que se difieren en lugar de corregirse. |
 | `AGENTS.md` | Instrucciones breves del repositorio para cualquier agente: políticas, comandos y problemas conocidos. |
@@ -132,13 +132,13 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | `status: draft` / `final` | Estado de un documento facilitado: borrador mientras se trabaja, final al cerrar. |
 | `refined: false` | Épica esbozada que todavía no pasó por su Epic Inception. |
 | `refine = true` | Historia que se detallará al tomarla, no en la Epic Inception. |
-| `built` | Plan construido y revisado por `bmad-build`, pendiente de aceptación. |
+| `built` | Historia construida y revisada por Amelia, pendiente de aceptación. |
 | `done` | Aceptado por una persona o el orquestador. |
 | `dropped` | Descartado; no cuenta como pendiente. |
 | `[ASSUMPTION: …]` | Inferencia del agente sin tu confirmación. Se revisa antes de cerrar. |
 | `Decision:` / `Dropped:` | Líneas fechadas en las notas de un ticket que registran una decisión o un descarte. |
 | **Modos** | `freeform`, `step-by-step`, `fast` y `headless`: ritmo de facilitación de un documento. |
-| **Profundidad de revisión** | `none`, `quick` (por defecto) y `thorough` (cuatro lentes) en `bmad-build`. |
+| **Profundidad de revisión** | `none`, `low`, `medium` (por defecto) y `high` (cuatro revisiones en paralelo) en Amelia y en `bmad-code-review`. |
 | **REPLAN** | Modo de Sofia para cambios a mitad de camino («esto cambió, ¿y ahora qué?»). |
 
 ## Agentes y skills
@@ -151,11 +151,9 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | Sally | `bmad-agent-ux-designer` | `DESIGN.md`, `EXPERIENCE.md`, marca, sitios y auditorías de UI. |
 | Winston | `bmad-agent-architect` | Columnas y diseños técnicos, ADR, evaluaciones y revisiones de seguridad. |
 | Sofia | `bmad-agent-po` | Árbol de tickets: contenedores, cortes, historias, tablero y replanificación. |
-| Amelia | `bmad-agent-dev` | Cómo construir y cuánta revisión aplicar. |
-| — | `bmad-build` | Construye una historia de punta a punta: plan, código, revisión y commit local. |
+| Amelia | `bmad-agent-dev` | Construye historias o épicas, depura, refactoriza, simplifica y escribe pruebas de API y de extremo a extremo. Reemplaza a `bmad-build` y `bmad-qa-generate-e2e-tests` desde 7.3.0. |
 | — | `bmad-code-review` | Revisión independiente de un PR, rama, commit o ticket. |
 | — | `bmad-walkthrough` | Recorrido guiado de código para que una persona lo entienda y apruebe. |
-| — | `bmad-qa-generate-e2e-tests` | Pruebas de API y de extremo a extremo para funciones que ya existen. |
 | — | `bmad-retrospective` | Revisión de una épica terminada contra su `Done when`. |
 | — | `bmad-facilitate` | Motor que coacha cualquier documento desde una plantilla. |
 | — | `bmad-project-context` | Crea y mantiene el bloque de `AGENTS.md`. |

@@ -12,7 +12,7 @@ persistent_facts = [
 
 [[rules]]
 id = "manual-al-cerrar"
-match = ["bmad-facilitate", "bmad-build", "bmad-code-review", "bmad-retrospective", "bmad-qa-generate-e2e-tests", "bmad-walkthrough"]
+match = ["bmad-facilitate", "bmad-agent-dev", "bmad-code-review", "bmad-retrospective", "bmad-walkthrough"]
 
 [rules.workflow]
 on_complete = "Revisión del manual: compara lo que acabas de hacer con docs/manual-bmad/ (00-fundamentos.md, glosario.md y la guía de la fase que corresponda). Si tu trabajo introdujo o cambió un patrón, término, prefijo de ID, paso, error o recomendación, propón al usuario el cambio concreto al manual, con un ejemplo real de este proyecto y un diagrama (tabla o Mermaid) cuando aclare más que el texto. No edites el manual sin su confirmación; si no hay nada que agregar, dilo en una línea."

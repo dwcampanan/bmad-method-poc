@@ -38,13 +38,13 @@ La planificación y los tickets que producen los agentes viven en [`_bmad-output
 
 | Fase | Agente | Estado | Resultado |
 |---|---|---|---|
-| Instalación de BMad 7.2.0 | BMad Agent (`/bmad`) | Hecho | `.claude/skills/`, `_bmad/` |
+| Instalación de BMad 7.3.0 | BMad Agent (`/bmad`) | Hecho | `.claude/skills/`, `_bmad/` |
 | 1. Análisis | Mary (`/bmad-agent-analyst`) | Hecho | [Brief](_bmad-output/brief-agendamiento-citas/brief-agendamiento-citas.md) |
 | 2. Requerimientos | John (`/bmad-agent-pm`) | Hecho | [PRD de la iniciativa](_bmad-output/initiative-agendamiento-citas/prd-agendamiento-citas/prd-agendamiento-citas.md) |
 | 3. Ticket de la iniciativa | Sofia (`/bmad-agent-po`) | **Siguiente paso** | `initiative-agendamiento-citas.md` (hoy solo tiene frontmatter) |
 | 4. Arquitectura base | Winston (`/bmad-agent-architect`) | Pendiente | `arch-spine` |
 | 5. Épica E01 | Sofia, John, Winston | Pendiente | Epic Inception e historias |
-| 6. Construcción | `bmad-build` | Pendiente | Código del backend, web y móvil |
+| 6. Construcción | Amelia (`/bmad-agent-dev`) | Pendiente | Código del backend, web y móvil |
 
 Todavía no hay código de la aplicación. Las pruebas se cubren solo con skills de BMad, sin el módulo TEA ([motivo](docs/manual-bmad/pruebas.md)).
 

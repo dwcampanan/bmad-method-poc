@@ -10,7 +10,7 @@ BMad organiza el trabajo en un árbol de niveles («altitudes») y pide trabajar
 
 | Nivel | Cuándo usarlo | Documento de John |
 |---|---|---|
-| Historia | Un cambio acotado que cabe en una sola entrega | Ninguno: se va directo a `bmad-build` |
+| Historia | Un cambio acotado que cabe en una sola entrega | Ninguno: se va directo a Amelia (`/bmad-agent-dev`) |
 | Épica (`epic-*`) | Una sola capacidad coherente, con varias historias | PRD de épica (`prd-epic`) |
 | **Iniciativa** (`initiative-*`) | **Dos o más capacidades que dependen entre sí** | **PRD de iniciativa (`prd`)** |
 | Programa (`program-*`) | Varias iniciativas bajo un mismo objetivo | PRD de programa (`prd-program`) |

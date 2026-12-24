@@ -1,6 +1,6 @@
 # Fase 0 — Fundamentos: los patrones que siguen todos los agentes
 
-Lee esto antes de abrir el primer agente. BMad Method no es una colección de prompts sueltos: cada agente aplica los mismos patrones para decidir **qué documento escribir, a qué nivel, con qué formato y quién lo usa después**. Si entiendes estos patrones, entiendes por qué John no te pide el detalle de un formulario, por qué Sofia copia IDs al pie de la letra o por qué `bmad-build` se niega a seguir sin un criterio de éxito.
+Lee esto antes de abrir el primer agente. BMad Method no es una colección de prompts sueltos: cada agente aplica los mismos patrones para decidir **qué documento escribir, a qué nivel, con qué formato y quién lo usa después**. Si entiendes estos patrones, entiendes por qué John no te pide el detalle de un formulario, por qué Sofia copia IDs al pie de la letra o por qué Amelia se niega a seguir sin un criterio de éxito.
 
 Los términos y siglas (EARS, OKR, INV, OQ, CAP…) están en el [glosario](glosario.md).
 
@@ -35,7 +35,7 @@ BMad aplica un **ciclo de vida iterativo** (*AI SDLC*):
 
 **En BMad, una *spec* no es un `spec.md` monolítico.** Es el artefacto estructurado más pequeño que contiene el alcance de un cambio en su nivel: una historia, una épica con su PRD de épica, o una iniciativa con su PRD. La spec vive en archivos Markdown versionados en `_bmad-output/`, no en la conversación.
 
-**Consecuencia práctica:** no todo necesita un PRD. Un error tipográfico se corrige directamente; una historia acotada va directo a `bmad-build`; solo cuando dos o más capacidades comparten sustantivos, estados o dependencias hace falta una iniciativa activa.
+**Consecuencia práctica:** no todo necesita un PRD. Un error tipográfico se corrige directamente; una historia acotada va directo a Amelia (`/bmad-agent-dev`); solo cuando dos o más capacidades comparten sustantivos, estados o dependencias hace falta una iniciativa activa.
 
 ## 2. El árbol de altitudes
 
@@ -123,7 +123,7 @@ Cuando una cualidad graduable también necesita un piso obligatorio, la invarian
 
 Todo lo que otro documento vaya a citar recibe un **ID estable**: prefijo corto en mayúsculas, guion y número, acompañado de un nombre corto en negrita (`**INV-1 — Solo pacientes con ficha:**`). Las reglas:
 
-- **Los IDs viajan al pie de la letra.** Sofia copia los IDs del PRD a los tickets sin renombrarlos; `bmad-build` los copia al plan; la revisión de código y la retrospectiva verifican contra ellos.
+- **Los IDs viajan al pie de la letra.** Sofia copia los IDs del PRD a los tickets sin renombrarlos; Amelia los copia al archivo de resultado; la revisión de código y la retrospectiva verifican contra ellos.
 - **Nunca se reutiliza un ID** para otra cosa, y los nuevos continúan la numeración del prefijo.
 - **Cada nivel tiene sus prefijos.** El PRD de iniciativa prohíbe `FR` y `REQ`, porque los requisitos detallados pertenecen a la épica (`E0X-REQ-xx`).
 
@@ -162,7 +162,7 @@ Cada artefacto tiene **un solo agente dueño**, para que las specs de distintos 
 | **Sally**, diseñadora UX | `bmad-agent-ux-designer` | Experiencia y diseño | `DESIGN.md`, `EXPERIENCE.md`, `BRAND.md`, maquetas, auditorías de UI |
 | **Winston**, arquitecto | `bmad-agent-architect` | Costuras técnicas | `arch-enterprise`, `arch-spine`, `arch-epic` y `contract.yaml`, RFC, ADR, revisiones de seguridad |
 | **Sofia**, product owner | `bmad-agent-po` | El árbol de tickets | Contenedores de iniciativa y épica, `tickets.toml`, historias refinadas, replanificación |
-| **Amelia**, desarrolladora | `bmad-agent-dev` | Construcción | Orienta cómo construir y cuánta revisión aplicar; la ejecución la hace `bmad-build` |
+| **Amelia**, desarrolladora | `bmad-agent-dev` | Construcción | Construye, depura, refactoriza, simplifica y escribe pruebas; orquesta épicas completas con subagentes |
 
 **Por qué agentes separados y no un orquestador único:** cada sesión mantiene el contexto enfocado en la rúbrica de una disciplina (descubrimiento, arquitectura, verificación) en lugar de mezclar objetivos en un prompt largo. Por eso la regla es **un chat nuevo por especialista**: Sofia nunca hace el trabajo de John, Sally o Winston dentro de su sesión; los llama en un chat aparte.
 
@@ -183,13 +183,13 @@ Patrones que aplica:
 - **Pruebas de usabilidad por objetivos:** 3 a 5 tareas que describen la meta del usuario, nunca la secuencia de clics.
 - **Puentes con herramientas externas:** Google Stitch, Claude Design, Figma, Penpot y v0, en ambos sentidos, siempre destilados a `DESIGN.md` y `EXPERIENCE.md`.
 
-`bmad-build` carga esos contratos automáticamente porque recorre la cadena historia → épica → iniciativa y lee los `companions:` de cada nivel.
+Amelia carga esos contratos automáticamente porque recorre la cadena historia → épica → iniciativa y lee los `companions:` de cada nivel.
 
 ## 10. Patrones de arquitectura
 
 Winston aplica tres principios:
 
-- **Fijar solo las costuras reales.** Decide lo que dos personas podrían construir de forma incompatible (límites de servicio, dueño de cada entidad, autenticación, auditoría, contratos) y deja la estructura de archivos y las cargas útiles de una sola historia para `arch-epic` o `bmad-build`.
+- **Fijar solo las costuras reales.** Decide lo que dos personas podrían construir de forma incompatible (límites de servicio, dueño de cada entidad, autenticación, auditoría, contratos) y deja la estructura de archivos y las cargas útiles de una sola historia para `arch-epic` o para Amelia.
 - **Realidad verificada.** Revisa el código existente y la documentación vigente de cada herramienta antes de recomendar; si habla de memoria, lo dice.
 - **Escalar a la carga real.** Elige tecnología aburrida que encaje con lo que está en juego y verifica cada decisión de arquitectura (`AD-n`) contra los límites numéricos de los OKR y contra las invariantes.
 
@@ -199,28 +199,29 @@ En este proyecto, la arquitectura además debe respetar la [arquitectura de refe
 
 ## 11. Patrones de desarrollo
 
-`bmad-build` entrega **una historia acotada por sesión**: aclara la intención, planifica, implementa, revisa y hace commit local (nunca push).
+Amelia (`/bmad-agent-dev`) entrega **una historia acotada por sesión** con su capacidad *BUILD*: lee la historia, implementa, verifica, revisa y hace commit local (nunca push). Desde BMad 7.3.0 reemplaza a `bmad-build`, que quedó obsoleta. Para una épica completa usa *ORCHESTRATE*, que reparte el trabajo entre subagentes.
 
-- **Contrato congelado.** El plan copia al pie de la letra los IDs de la historia (`REQ`, `CAP`, `INV`, `OKR`) en un bloque de intención que no se edita, y escribe criterios de aceptación EARS atómicos.
-- **Contexto heredado.** Lee la historia y la épica completas y agrega al plan las rutas de `context:` y los `companions:` (`DESIGN.md`, maquetas, contratos de arquitectura).
-- **Sin ticket, preámbulo de 60 segundos.** Si le das texto libre, escanea el repositorio y confirma el alcance con una señal de éxito de una línea antes de planificar.
+- **Contrato congelado.** Los archivos de ticket y de spec no se editan. Si el código demuestra que la spec está mal, Amelia se detiene y te lo señala en lugar de cambiarla en silencio.
+- **Contexto heredado.** Lee la historia y los documentos de `context:`, `references:`, `companions:` y `sources:` (`DESIGN.md`, maquetas, contratos de arquitectura).
+- **Sin ticket, spec rápida.** Si le das texto libre, primero redacta un `spec-<slug>.md` breve y lo confirma contigo antes de escribir código.
 - **Tamaño de sesión:** alrededor de 500 líneas cambiadas sin contar pruebas. Si es más, se dividen los objetivos independientes en lugar de dejar piezas a medio conectar.
-- **Pruebas en la misma sesión:** las pruebas unitarias se escriben mientras se construye.
-- **Estados del plan:** `built` lo marca `bmad-build`; `done` lo marcas tú o el orquestador después de aceptar.
+- **Pruebas en la misma sesión:** las pruebas de comportamiento se escriben mientras se construye, en cortes verticales pequeños.
+- **Archivo de resultado:** deja `<historia>-result.md` junto al ticket, con la evidencia de verificación y las decisiones menores (`Ruling:`).
+- **Estados del ticket:** `built` lo marca Amelia; `done` lo marcas tú o el orquestador después de aceptar.
 - **Trabajo diferido:** los problemas preexistentes que encuentra se anotan en `deferred-work.md` en lugar de arreglarse de paso.
 
 ## 12. Patrones de validación
 
 | Quién revisa | Qué cubre | Quién conduce | Qué corrige |
 |---|---|---|---|
-| Revisión dentro de `bmad-build` | El cambio recién construido | Agentes | Los hallazgos claros, por sí misma |
+| Revisión dentro de Amelia | El cambio recién construido | Agentes | Los hallazgos claros, por sí misma |
 | `bmad-code-review` | Cualquier PR, rama, commit o ticket terminado | Agentes | Lo que tú elijas |
 | `bmad-walkthrough` | Un commit, PR, archivo o carpeta | Una persona, guiada | Nada, salvo que lo pidas |
-| Sally (`ux-audit`) | Una interfaz existente | Sally | Propone cortes acotados para `bmad-build` |
-| `bmad-qa-generate-e2e-tests` | Pruebas de API y de extremo a extremo de lo que ya funciona | Agentes | Agrega pruebas trazadas a los IDs |
+| Sally (`ux-audit`) | Una interfaz existente | Sally | Propone cortes acotados para Amelia |
+| Amelia (*TEST*) | Pruebas de API y de extremo a extremo de lo que ya funciona | Agentes | Agrega pruebas trazadas a los IDs |
 | `bmad-retrospective` | La épica terminada contra su `Done when` | Agentes | Propone acciones y ADR |
 
-- **Profundidad de la revisión en `bmad-build`:** `none` (solo prototipos desechables), `quick` (por defecto: un revisor) y `thorough` (cuatro lentes independientes: diff, casos borde, huecos de pruebas, alineación con la intención).
+- **Profundidad de la revisión de Amelia:** `none` (solo los checks del repositorio), `low` (dos pasadas en la misma sesión), `medium` (por defecto: revisión independiente en dos pasadas, escalada según el riesgo) y `high` (cuatro revisiones en paralelo, verificación de las correcciones y un barrido final de huecos).
 - **Cuándo parar:** cuando los hallazgos son casos menores. Si una tercera pasada sigue encontrando problemas reales, el defecto está en la spec o en reglas inconsistentes del repositorio: corrígelos allí en lugar de repetir revisiones.
 - Este proyecto no usa el módulo TEA; las pruebas se cubren con estas skills (ver [Pruebas en el proyecto](pruebas.md)).
 
@@ -243,7 +244,7 @@ Los agentes imitan el código que tienen delante: patrones inconsistentes, archi
 - **Consistencia:** una misma preocupación implementada de tres formas hace que los agentes elijan al azar.
 - **Pruebas de API y de extremo a extremo** para que los agentes cambien con confianza.
 - **Archivos pequeños y ADR cortos** para lo que el código no explica.
-- **Refactorización al cerrar cada épica**, guiada por la retrospectiva, como un cambio propio de `bmad-build`.
+- **Refactorización al cerrar cada épica**, guiada por la retrospectiva, como un cambio propio de Amelia (capacidad *REFACTOR*).
 - **Cierre ordenado:** retrospectiva, hallazgos atendidos y Sofia cierra la épica. Los planes de historias terminadas se conservan: borrarlos convierte trabajo hecho en trabajo pendiente.
 - **Archivar lo cerrado** en `_bmad-output/.archive/` para que los agentes no carguen historia vieja.
 - **Revisar `deferred-work.md`** en cada frontera de épica: lo real pasa al backlog con Sofia y el ruido se descarta.

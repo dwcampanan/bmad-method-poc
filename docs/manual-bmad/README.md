@@ -31,7 +31,7 @@ Antes de la primera fase, lee estos dos documentos. Explican los patrones que si
 
 - **Desinstalar un módulo deja sus respuestas en `_bmad/config.toml`.** Después de quitar TEA, la sección `[modules.tea]` siguió en el archivo. Ninguna herramienta de BMad la limpia: `modules.py remove tea` responde `unknown-module` porque el módulo ya no está, y el limpiador de restos de v6 no la marca. Pídele a `/bmad` que borre la sección (editar `modules.<code>.<key>` en ese archivo es la vía que admite su guía de setup) y que luego corra el chequeo de estado para confirmar que la instalación queda sana.
 
-- **`npx skills update` convierte las skills en enlaces a `.agents/skills/`.** Al actualizar a BMad 7.2.0, cada carpeta de `.claude/skills/` pasó a ser un enlace con ruta absoluta a una copia en `.agents/skills/`, aunque Git las guardaba como archivos reales. `npx skills install --copy` deja igual los enlaces. Borrar `.agents/` sin más vacía las skills, y un commit las registra como borradas. Después de cada `update` o `install`, reemplaza cada enlace por una copia real y recién entonces borra `.agents/`:
+- **`npx skills update` y `npx skills add` convierten las skills en enlaces a `.agents/skills/`.** Al actualizar a BMad 7.2.0, cada carpeta de `.claude/skills/` pasó a ser un enlace con ruta absoluta a una copia en `.agents/skills/`, aunque Git las guardaba como archivos reales. `npx skills install --copy` deja igual los enlaces. Borrar `.agents/` sin más vacía las skills, y un commit las registra como borradas. Después de cada `update` o `install`, reemplaza cada enlace por una copia real y recién entonces borra `.agents/`:
 
   ```bash
   cd .claude/skills
@@ -40,5 +40,9 @@ Antes de la primera fase, lee estos dos documentos. Explican los patrones que si
   ```
 
   Antes del commit, confirma con `git status` que no aparece ningún archivo borrado (`D`) en `.claude/skills/`. Pídele a `/bmad` el chequeo de estado para verificar la instalación.
+
+  El comportamiento cambia entre versiones: al pasar a 7.3.0, `update` ya no creó enlaces, pero `add` de una skill nueva (`bmad-distill`) sí. Revisa los enlaces después de **cada** `update` o `add`, aunque el anterior no los haya creado. Desde 7.3.0, una actualización también puede borrar archivos de las skills: un `D` es correcto solo si el archivo ya no existe en la versión nueva.
+
+- **Las skills retiradas se quedan en disco después de actualizar.** `npx skills update` no borra las skills que una versión retira (en 7.3.0, `bmad-ingest` y `bmad-qa-generate-e2e-tests`), y el chequeo de estado de `/bmad` las reporta como problema. Pídele a `/bmad` que las quite: también limpia `skills-lock.json`. Luego busca en el manual y en `_bmad/custom/` las referencias a las skills retiradas u obsoletas y reemplázalas. En 7.3.0, `bmad-build` y `bmad-qa-generate-e2e-tests` pasan a Amelia (`bmad-agent-dev`) y `bmad-ingest` a `bmad-distill`.
 
 - **En Windows, el motor de facilitación falla sin avisar al calcular su carpeta temporal.** Las instrucciones de `bmad-facilitate` invocan `python3`, que en Windows suele ser un alias de Microsoft Store que no ejecuta nada. La ruta queda vacía y la plantilla combinada se escribe en la raíz de la unidad (`D:\template.md`). Si el agente se equivoca así, pídele que use `uv run python`, que siempre está disponible porque BMad depende de `uv`, y borra el archivo suelto.

@@ -55,8 +55,8 @@ persistent_facts = [              # se cargan en cada sesión del agente
 
 [[rules]]
 id = "manual-al-cerrar"
-match = ["bmad-facilitate", "bmad-build", "bmad-code-review",
-         "bmad-retrospective", "bmad-qa-generate-e2e-tests", "bmad-walkthrough"]
+match = ["bmad-facilitate", "bmad-agent-dev", "bmad-code-review",
+         "bmad-retrospective", "bmad-walkthrough"]
 
 [rules.workflow]
 on_complete = "Revisión del manual: … propón al usuario el cambio concreto al manual …"
@@ -66,7 +66,7 @@ Por qué dos reglas y no una:
 
 | Grupo | Enganche disponible | Cuándo actúa |
 |---|---|---|
-| Agentes (`bmad-agent-*`) | `agent.persistent_facts` | Durante toda la sesión; los agentes no tienen un enganche de cierre propio |
+| Agentes (`bmad-agent-*`) | `agent.persistent_facts` | Durante toda la sesión. Amelia (`bmad-agent-dev`) también expone `workflow.on_complete` y por eso aparece en la segunda regla |
 | Skills que cierran un trabajo | `workflow.on_complete` | Al terminar el documento, la construcción o la revisión |
 
 `bmad-facilitate` cubre todos los documentos de Mary, John, Sally y Winston, porque ellos los producen a través de ese motor.
@@ -78,7 +78,7 @@ Por qué dos reglas y no una:
 | `persistent_facts` | agente y flujo | Hechos o instrucciones que la skill tiene siempre presentes. Acepta `file:` con rutas para cargar archivos |
 | `activation_steps_prepend` / `_append` | agente y flujo | Pasos al inicio de la sesión, antes o después de los propios |
 | `on_complete` | flujo | Una instrucción al terminar |
-| `*_before` / `*_after` | Sofia y Amelia | Pasos antes o después de cada capacidad (`spec_after`, `build_after`, `review_after`…) |
+| `*_before` / `*_after` | Sofia | Pasos antes o después de cada capacidad (`spec_after`, `tickets_after`, `validate_after`…). Amelia ya no los expone desde BMad 7.3.0 |
 | `template_libraries` | agentes con plantillas | Carpetas o repositorios extra de plantillas |
 
 Para ver qué expone cada skill, pídele a `/bmad-customize` que te muestre lo personalizable.
@@ -89,10 +89,10 @@ Para ver qué expone cada skill, pídele a `/bmad-customize` que te muestre lo p
 
 ```bash
 # Sin errores ni advertencias de esquema
-uv run _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-build --project-root . --check
+uv run _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-agent-dev --project-root . --check
 
 # Valor final que verá la skill
-uv run _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-build --project-root . --key workflow.on_complete
+uv run _bmad/scripts/resolve_customization.py --skill .claude/skills/bmad-agent-dev --project-root . --key workflow.on_complete
 ```
 
 ## Problemas conocidos
