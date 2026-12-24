@@ -1,0 +1,79 @@
+# Fase 4 — Tickets: el ticket de la iniciativa con Sofia
+
+> **Estado:** ticket aprobado el 2026-12-24. Está en [`initiative-agendamiento-citas.md`](../../_bmad-output/initiative-agendamiento-citas/initiative-agendamiento-citas.md). La división en épicas E01–E07 es el paso siguiente.
+
+El PRD dice *qué* construir y la arquitectura base, *cómo*. El **ticket de la iniciativa** los une en un contrato breve del que cuelgan las épicas y las historias. Lo escribe Sofia, la product owner (`/bmad-agent-po`).
+
+```mermaid
+flowchart LR
+    PRD["PRD<br/>OKR · INV · CAP · E01–E07"] --> T["Ticket de la iniciativa<br/>initiative-*.md"]
+    SP["arch-spine<br/>AD-1…AD-17"] --> T
+    T --> E["Épicas E01–E07<br/>tickets.toml"]
+    E --> H["Historias<br/>en cada Epic Inception"]
+```
+
+## Qué contiene el ticket (y qué no)
+
+| Sección | Qué lleva | De dónde sale |
+|---|---|---|
+| `Outcome` | Una frase: quién se beneficia, qué cambia y con qué medida | PRD |
+| `OKRs`, `Capabilities`, `Invariants` | Los mismos IDs del PRD, sin renumerar | PRD |
+| `Done when` | De tres a seis comprobaciones finales, ligadas a OKR e INV | PRD |
+| `Boundaries` | Exclusiones y sistemas externos, con su épica dueña | PRD y arquitectura |
+| `Notes` | Decisiones fechadas, supuestos y preguntas abiertas con responsable | La sesión con Sofia |
+
+**No lleva** los recorridos, el detalle de cada épica ni las reglas de cada `AD-n`. Esos quedan en el PRD y en la arquitectura base, enlazados en `companions:`.
+
+Junto al ticket, Sofia crea `.memlog.md`, su registro de decisiones de solo agregar. Se versiona con el ticket.
+
+## Cómo se ejecuta
+
+1. **Abre un chat nuevo en la rama de trabajo.** Aquí fue `feature/ticket-iniciativa`, creada desde `develop`.
+2. **Comprueba que el PRD y la arquitectura base estén en `final`.** Sofia no incorpora borradores.
+3. **Invoca a Sofia** con el encargo completo:
+
+   > /bmad-agent-po escribe el ticket de la iniciativa a partir del PRD y la arquitectura base, y decide dónde va la preparación de ambientes
+
+4. **Revisa los supuestos y las preguntas abiertas** antes de aprobar.
+5. **Aprueba.** Tu «sí» autoriza el commit del ticket. Sofia nunca hace push.
+
+## Ejemplo: dónde va un trabajo que no entrega ninguna capacidad
+
+La arquitectura exige preparar los ambientes antes de la primera historia (AD-17), pero esa preparación no es una función del producto. Sofia comparó tres lugares:
+
+| Opción | Veredicto | Motivo |
+|---|---|---|
+| **Primera entrada de E01** | Elegida | Las demás historias de E01 la esperan, y el bloqueo queda registrado |
+| Ticket en el backlog | Descartada | `tickets.py` no permite que una historia de épica espere a un ticket del backlog |
+| Épica propia | Descartada | Una épica entrega una capacidad, y esta alteraría el mapa del PRD |
+
+BMad desaconseja las historias solo de preparación: lo normal es incluir ese trabajo en la primera historia que lo necesita. Aquí es una excepción, registrada en `Notes`:
+
+```markdown
+- Decision: 2026-12-24 — La preparación de ambientes (AD-17) es la primera entrada de E01,
+  con participación de una persona (`hitl = true`), y las demás historias de E01 la esperan. […]
+```
+
+## Qué encontró Sofia al cruzar los documentos
+
+- **Un dato sin dueño:** la arquitectura envía los correos en el idioma preferido del destinatario, pero el PRD no dice dónde se registra. Queda para John.
+- **Una verificación imposible:** el paso 2 de la preparación de ambientes pide abrir el Gateway, que se construye después. Queda para Winston.
+- **Una referencia obsoleta:** OKR-3 cita `bmad-build`, reemplazada por Amelia (`bmad-agent-dev`). Sofia lo copió tal cual, porque el cambio le corresponde a John en el PRD.
+
+## Problemas conocidos
+
+- **Los títulos de sección quedan en inglés.** `tickets.py` busca `Capabilities`, `OKRs`, `Invariants` y `Notes` por ese nombre; el contenido va en español. También quedan en inglés las marcas `Open question:`, `Parked:` y `Unknown:`, que el script lee.
+- **`tickets.py trace` marca todo sin cubrir.** Antes de crear las épicas, muestra cada capacidad en `uncovered_ids`, cada OKR en `unmapped_okrs` y `clean: false`. Es lo esperado: todavía no hay épicas que los cubran.
+
+## Recomendaciones para otro desarrollador
+
+- **Comprueba el resultado con `tickets.py status`.** `has_spec` debe ser `true` y `unadopted_runs` debe quedar vacío: significa que el PRD y la arquitectura ya forman parte del árbol.
+- **No corrijas el ticket a mano.** Pide el cambio a Sofia; si nace en el PRD o en la arquitectura, corrige primero ese documento con su agente.
+- **Cada pregunta abierta necesita un responsable y un momento.** Sin ellos, nadie la resuelve antes de que bloquee una historia.
+
+## Siguiente paso
+
+1. Divide la iniciativa en las épicas E01–E07 con Sofia, incluida la entrada de preparación de ambientes en E01.
+2. Resuelve con Winston la verificación del paso 2 y prepara los ambientes (AD-17).
+3. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
+4. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.

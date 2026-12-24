@@ -42,7 +42,8 @@ La planificación y los tickets que producen los agentes viven en [`_bmad-output
 | 1. Análisis | Mary (`/bmad-agent-analyst`) | Hecho | [Brief](_bmad-output/brief-agendamiento-citas/brief-agendamiento-citas.md) |
 | 2. Requerimientos | John (`/bmad-agent-pm`) | Hecho | [PRD de la iniciativa](_bmad-output/initiative-agendamiento-citas/prd-agendamiento-citas/prd-agendamiento-citas.md) |
 | 3. Arquitectura base | Winston (`/bmad-agent-architect`) | Hecho | [Arquitectura base](_bmad-output/initiative-agendamiento-citas/arch-spine-agendamiento-citas/arch-spine-agendamiento-citas.md) (AD-1 a AD-17) |
-| 4. Ticket de la iniciativa | Sofia (`/bmad-agent-po`) | **Siguiente paso** | `initiative-agendamiento-citas.md` (hoy solo tiene frontmatter) y las épicas E01–E07 |
+| 4. Ticket de la iniciativa | Sofia (`/bmad-agent-po`) | Hecho | [Ticket de la iniciativa](_bmad-output/initiative-agendamiento-citas/initiative-agendamiento-citas.md) |
+| 4. División en épicas | Sofia (`/bmad-agent-po`) | **Siguiente paso** | Épicas E01–E07 |
 | 5. Épica E01 | Sofia, John, Winston | Pendiente | Epic Inception e historias |
 | 6. Construcción | Amelia (`/bmad-agent-dev`) | Pendiente | Código del backend, web y móvil |
 
@@ -179,15 +180,15 @@ Los comandos de build y pruebas del backend, el frontend y la app móvil se agre
 1. **Lee el manual en orden:**
    1. [Fundamentos](docs/manual-bmad/00-fundamentos.md): los patrones que siguen todos los agentes.
    2. [Glosario](docs/manual-bmad/glosario.md): EARS, OKR, INV, CAP, OQ y demás.
-   3. [Fase 1 — Análisis](docs/manual-bmad/01-analisis-brief.md), [Fase 2 — Requerimientos](docs/manual-bmad/02-planificacion-prd.md) y [Fase 3 — Arquitectura base](docs/manual-bmad/03-arquitectura-spine.md).
+   3. [Fase 1 — Análisis](docs/manual-bmad/01-analisis-brief.md), [Fase 2 — Requerimientos](docs/manual-bmad/02-planificacion-prd.md), [Fase 3 — Arquitectura base](docs/manual-bmad/03-arquitectura-spine.md) y [Fase 4 — Ticket de la iniciativa](docs/manual-bmad/04-ticket-iniciativa.md).
 2. **Pregunta qué sigue.** En cualquier momento, `/bmad ¿qué sigue?` revisa el estado de los tickets y recomienda el próximo paso.
-3. **Siguiente paso concreto:** en un chat nuevo, pídele a Sofia el ticket de la iniciativa a partir del PRD y de la arquitectura base:
+3. **Siguiente paso concreto:** en un chat nuevo, pídele a Sofia que divida la iniciativa en épicas:
 
    ```text
-   /bmad-agent-po escribe el ticket de la iniciativa a partir del PRD y la arquitectura base, y decide dónde va la preparación de ambientes
+   /bmad-agent-po divide la iniciativa en las épicas E01–E07
    ```
 
-   El PRD y la arquitectura base están terminados, pero todavía no forman parte del árbol de tickets (`tickets.py status` los muestra como `unadopted_runs`). Sofia los incorpora al ticket de la iniciativa, lo divide en las épicas E01–E07 y responde la primera pregunta abierta de la arquitectura: si la preparación de ambientes va como historia previa dentro de E01 o en el backlog.
+   El ticket de la iniciativa ya incorpora el PRD y la arquitectura base. Sofia adopta el mapa de épicas del PRD tal cual y agrega la preparación de ambientes (AD-17) como primera entrada de E01.
 4. **Antes de la primera historia, actualiza `AGENTS.md`.** La arquitectura (AD-9) deja user-secrets solo para la credencial de Infisical, y `AGENTS.md` todavía dice «user-secrets en desarrollo». Pídelo en un chat nuevo con `/bmad-agent-analyst actualiza AGENTS.md con bmad-project-context según la arquitectura base`.
 
 Reglas de trabajo con los agentes:

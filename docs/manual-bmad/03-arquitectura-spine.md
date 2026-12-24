@@ -120,6 +120,6 @@ Winston trabajó en modo libre, igual que John.
 ## Siguiente paso
 
 1. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
-2. Divide la iniciativa en épicas e historias con Sofia (`/bmad-agent-po`), incluido el ticket de preparación de ambientes.
+2. Escribe el ticket de la iniciativa con Sofia (`/bmad-agent-po`) y divídela en épicas. La preparación de ambientes es la primera entrada de E01 (ver la [fase 4](04-ticket-iniciativa.md)).
 3. Prepara los ambientes con Winston siguiendo la lista de AD-17, antes de la Epic Inception de E01.
 4. Opcional: el sistema de UX con Sally (`/bmad-agent-ux-designer`), porque hay dos interfaces.
