@@ -68,4 +68,5 @@ También obligan, con el texto del ticket de la iniciativa: INV-6, INV-8, INV-9,
 - Reservado para esta épica (PRD): «Solo existe una cuenta de administrador, debe existir una pantalla que crear el médico y recepcionista. Con la información básica de cada uno: nombres completos, dirección de correo electrónico, teléfono.»
 - Reservado para esta épica (PRD): «De todos los campos se debe realizar validaciones como: tipo de dato, longitud, expresiones regulares.»
 - Decision: 2026-12-24 — La preparación de ambientes (AD-17) es la primera entrada, las demás historias la esperan y puede empezar antes de la Epic Inception.
+- Decision: 2026-12-24 — La historia que crea el Gateway comprueba que el navegador lo abre sin advertencia de certificado (AD-17).
 - Open question: ¿el médico entra desde la app móvil ya en esta épica? Si no, epic-registro-y-acceso crea la base de la app y epic-agenda-del-medico la espera. Responsable: Epic Inception de E01.

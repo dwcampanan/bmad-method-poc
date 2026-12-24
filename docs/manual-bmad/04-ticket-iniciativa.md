@@ -87,6 +87,17 @@ after = [
 
 **Una entrada puede nacer con una pregunta pendiente.** La preparación de ambientes lleva el campo `unknown`, con la pregunta que Winston debía resolver antes de que alguien la empezara. Resuelta la pregunta, Sofia cierra el campo.
 
+## Detallar una entrada revela huecos
+
+Al detallar una entrada, Sofia escribe un requisito por comportamiento y una prueba para cada uno. Ese ejercicio muestra lo que los documentos anteriores no resolvieron. En la [historia de ambientes](<../../_bmad-output/initiative-agendamiento-citas/tickets/epic-personal-del-consultorio/tickets/story-los-ambientes-de-desarrollo-y-qa-estan-listos.md>) aparecieron dos huecos de la arquitectura:
+
+| Requisito que se intentó probar | Hueco encontrado |
+|---|---|
+| Los secretos viven en Infisical (AD-9) | Infisical y PostgreSQL necesitan claves y contraseñas antes de que Infisical funcione |
+| El administrador inicia sesión en QA con segundo factor | El navegador debe llegar a Keycloak, pero en QA solo el Gateway publica un puerto (AD-15) |
+
+Sofia no elige la respuesta, porque le corresponde a Winston. Deja cada hueco como `Unknown:` en las notas de la historia, que sigue en `refined: false` y no puede empezar hasta resolverlos.
+
 ## Problemas conocidos
 
 - **Los títulos de sección quedan en inglés.** `tickets.py` busca `Capabilities`, `OKRs`, `Invariants` y `Notes` por ese nombre; el contenido va en español. También quedan en inglés las marcas `Open question:`, `Parked:` y `Unknown:`, que el script lee.
@@ -101,6 +112,6 @@ after = [
 
 ## Siguiente paso
 
-1. Pide a Sofia que cierre la pregunta del paso 2 de AD-17 y detalle la entrada de preparación de ambientes; luego prepáralos.
+1. Resuelve con Winston los dos huecos de la historia de ambientes, apruébala con Sofia y prepara los ambientes.
 2. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
 3. Resuelve con John el idioma de los correos, antes de la Epic Inception de E02.
