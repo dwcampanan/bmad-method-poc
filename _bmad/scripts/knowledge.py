@@ -91,10 +91,11 @@ from config_utils import (  # noqa: E402
 )
 from config_utils import (  # noqa: E402
     ConfigError,
-    central_config_layers,
+    central_config_layers_for_roots,
+    find_bmad_roots,
     find_project_root,
     find_worktree_root,
-    merge_layers,
+    resolve_knowledge_sources,
 )
 from list_templates import MODULE_FOLDER as TEMPLATES_DIR  # noqa: E402
 from list_templates import format_label, listed, owners, read_fields, scalar  # noqa: E402
@@ -194,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         "--json", action="store_true", dest="json_mode", help="emit JSON report (default when no query flag)"
     )
 
+    parser.add_argument("--startup", action="store_true", help="include the BMad Agent startup check before --digest")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--digest", action="store_true", help="emit compact Markdown routing and skill digest")
     mode.add_argument("--search", type=str, default=None, help="BM25 search across topics, skills, templates, sources")
@@ -208,6 +210,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=5, help="maximum --search results (default 5)")
 
     args = parser.parse_args(argv)
+    if args.startup and not args.digest:
+        parser.error("--startup requires --digest")
     try:
         project_root = args.project_root.resolve() if args.project_root is not None else find_project_root()
         if args.root:
@@ -231,6 +235,18 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("give --root, --skill, or --project-root holding a skills folder")
 
         if args.digest:
+            if args.startup:
+                # Only the agent installation ships the startup and setup scripts.
+                if not Path(__file__).with_name("startup_check.py").is_file():
+                    parser.error("--startup requires the BMad Agent's own knowledge.py")
+                import startup_check
+
+                startup_args = [arg for root in roots for arg in ("--root", str(root))]
+                if args.project_root is not None:
+                    startup_args.extend(["--project-root", str(args.project_root)])
+                status = startup_check.main(startup_args)
+                if status:
+                    return status
             print(render_digest(roots, project_root=project_root))
             return 0
         if args.search is not None:
@@ -970,7 +986,7 @@ def collect_custom_knowledge(
     project_root: Path | None,
     problems: list[dict[str, object]],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    """Load local `_bmad/custom/knowledge/*.md` topics and project `[[knowledge.sources]]`."""
+    """Load local `_bmad/custom/knowledge/*.md` topics and project `[core.knowledge_sources.<id>]`."""
     topic_by_slug: dict[str, dict[str, object]] = {}
 
     if project_root is not None:
@@ -993,34 +1009,29 @@ def collect_custom_knowledge(
             has_bmad = False
         if has_bmad:
             try:
-                cfg = merge_layers(central_config_layers(project_root, require_project=False))
+                roots = find_bmad_roots(project_root) or (project_root,)
+                resolved = resolve_knowledge_sources(
+                    central_config_layers_for_roots(roots, require_project=False, include_module_defaults=False),
+                    project_root=roots[-1],
+                )
             except ConfigError as error:
                 problems.append({"kind": "custom_knowledge", "skill": "custom", "problem": str(error)})
-                cfg = {}
-            k_table = cfg.get("knowledge")
-            raw_sources = k_table.get("sources", []) if isinstance(k_table, dict) else []
-            if isinstance(raw_sources, list):
-                for entry in raw_sources:
-                    if not isinstance(entry, dict):
-                        continue
-                    sid = str(entry.get("id", "")).strip()
-                    when = str(entry.get("when", "")).strip()
-                    how = str(entry.get("how", "")).strip()
-                    if not (sid and when and how):
-                        continue
-                    tags = (
-                        [str(t).strip() for t in entry.get("tags", []) if isinstance(t, str) and t.strip()]
-                        if isinstance(entry.get("tags"), list)
-                        else []
-                    )
-                    agents = (
-                        [str(a).strip() for a in entry.get("agents", []) if isinstance(a, str) and a.strip()]
-                        if isinstance(entry.get("agents"), list)
-                        else []
-                    )
-                    sources.append(
-                        {"id": sid, "when": when, "how": how, "tags": tags, "agents": agents, "owner": "custom"}
-                    )
+                resolved = {"sources": []}
+            for entry in resolved["sources"]:
+                if entry.get("ignored"):
+                    continue
+                when = " ".join(entry["guidance"].split()) or f"{entry['kind']} knowledge source"
+                target = " ".join((entry.get("resolved_target") or entry["target"]).split())
+                sources.append(
+                    {
+                        "id": entry["id"],
+                        "when": when,
+                        "how": " ".join(part for part in (entry["kind"], entry["tool"], target) if part),
+                        "tags": list(entry["scope"]),
+                        "agents": [],
+                        "owner": "custom",
+                    }
+                )
 
     return sorted(topic_by_slug.values(), key=lambda item: str(item["id"])), sources
 

@@ -27,6 +27,7 @@ Run with `--status`; it writes nothing. On a first install (`bmad_exists` false)
 - `pinned`: the install is held at a tag, so `npx skills update` cannot raise it. Relay its `instruction`; run its `install` only if the user wants the newer version.
 - `unknown-version`: the installed copy predates module records; `npx skills update` fixes it.
 - `custom_gitignore` `unprotected`: personal answers may be committed. Only the user edits that `.gitignore`.
+- `custom_incompatible`: overrides under `_bmad/custom/` with undeclared keys, invalid values, or parse errors that will halt those skills on their next run; list each file with its flagged keys or values and point the user to the `bmad-customize` skill to update or remove them.
 - `newer_copy_unused`: the duplicate in use is older than another copy.
 
 Then list what can be done and ask which to do, unless the request already said. End with `next` when it is not null.
@@ -55,7 +56,9 @@ When `--list-config-questions` was non-empty, write the user's answers (using `"
 
 Run `setup.py` with no mode flag, adding `--module-answers <file>` when written, then delete that file. It refreshes `_bmad/scripts` and module scripts, records answers, seeds module `config_defaults` silently without overwriting existing values, and moves `custom_renames` under `_bmad/custom/`.
 
-Report what changed, `custom_not_renamed` (both files exist: the user merges them), and `custom_unused` (customizations of removed skills). Show verbatim once the `post_install_message` of each module whose `first_setup` is `true` or whose `version` changed from the kept check, including modules added since.
+Report what changed, `custom_not_renamed` (both files exist: the user merges them), `custom_unused` (customizations of removed skills), and `custom_incompatible` (overrides whose undeclared keys, invalid values, or parse errors will halt installed skills — direct the user to the `bmad-customize` skill to update or remove them).
+
+Show verbatim once the `post_install_message` of each module whose `first_setup` is `true` or whose `version` changed from the kept check, including modules added since.
 
 **Remove and install.** When a path is `global`, say that deleting it affects every project on this machine.
 
@@ -81,7 +84,7 @@ When `first_run` is true, offer a quick tour of installed capabilities (`referen
 
 Use `uv run --no-cache "{skill-root}/scripts/modules.py"` (passing `--project-root "{project-root}" --skill "{skill-root}"` and each `--root "<folder>"`, project folders first) rather than inventing install commands from memory.
 
-**List and add (`catalog`).** Run `modules.py catalog`. Report **Installed** and **Available** modules with summaries, docs links, and any `scope_warning`. When the user chooses a module to add:
+**List and add (`catalog`).** Run `modules.py catalog`. Report **Installed** and **Available** modules with summaries, docs links, and any `scope_warning`. When the chosen module's `source` starts with `plugin:`, offer to add that plugin from the marketplace their BMad came from; once it is loaded, run `bmad setup <code>` (Section 2 above). Otherwise, do these three steps:
 
 1. Run `setup.py --source-record <source> <record_folder>` and quote `pre_install_message` verbatim (if `state` is `could-not-check`, say so).
 2. Show the exact `source_repo` and scope-matched `install` command for confirmation.

@@ -7,7 +7,9 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import concurrent.futures
+import contextlib
 import copy
 import datetime
 import json
@@ -20,6 +22,7 @@ import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
@@ -163,10 +166,9 @@ from bmod_utils import (
 from bmod_utils import (
     validate_source as validate_source,
 )
-from config_utils import (  # noqa: E402
-    RESERVED_CUSTOM_FILES as RESERVED_CUSTOM_FILES,
-)
 from config_utils import (
+    _KEYED_MERGE_FIELDS,
+    _STRING_LIST_CUSTOM_KEYS,
     ConfigError,
     _anchor_layer_paths,
     find_git_repo_root,
@@ -179,8 +181,12 @@ from config_utils import (
     load_cross_boundary_toml,
     resolve_worktree_path_fallback,
     workspace_link_diagnostics,
+    worktree_fallback_custom_file_path,
     worktree_fallback_user_config_candidate,
     worktree_fallback_user_config_path,
+)
+from config_utils import (  # noqa: E402
+    RESERVED_CUSTOM_FILES as RESERVED_CUSTOM_FILES,
 )
 
 SHARED_SCRIPTS = frozenset(
@@ -459,7 +465,12 @@ def setup(
         user_base_text = None
         user_merged = {}
 
-    answers = validate_module_answers(module_answers, pending, source=module_answers_source)
+    answers = validate_module_answers(
+        module_answers,
+        pending,
+        source=module_answers_source,
+        already_saved=stored_module_answers(scoped, merged, user_effective),
+    )
     team_added: list[tuple[tuple[str, ...], object]] = []
     user_added: list[tuple[tuple[str, ...], str]] = []
     for default in missing_defaults:
@@ -480,7 +491,8 @@ def setup(
     if user_added:
         reject_unwritable_user_config(project_root)
 
-    retirement = retirement_report(project_root, skill_root, installation, retired_skills(scoped, installation.modules))
+    retired = retired_skills(scoped, installation.modules)
+    retirement = retirement_report(project_root, skill_root, installation, retired)
 
     module_trees: dict[str, PlainTree] = {}
     for installed in scoped:
@@ -532,6 +544,13 @@ def setup(
     )
     added_modules = {question.module for question in pending} | {default.module for default in missing_defaults}
     problems = [*installation.problems, *custom_gitignore_problems(gitignore_state)]
+    scoped_skills = None if selected is None else {selected.folder, *selected.skills}
+    incompatible = incompatible_customizations(
+        project_root,
+        installation,
+        scoped_skills=scoped_skills,
+        retired_names={entry.name for entry in retired},
+    )
     return {
         "mode": "setup",
         "status": "created" if created else "repaired" if changed else "current",
@@ -585,7 +604,14 @@ def setup(
         "duplicate_skills": duplicates_json(installation.duplicates, project_root),
         "problems": problems,
         **retirement_json(retirement),
-        "current": (next_command is None and not unmet and not problems and not installation.missing_records),
+        "custom_incompatible": incompatible,
+        "current": (
+            next_command is None
+            and not unmet
+            and not problems
+            and not incompatible
+            and not installation.missing_records
+        ),
         "next": next_command,
     }
 
@@ -758,14 +784,6 @@ def rmtree_force(path: Path, *, ignore_errors: bool = False) -> None:
     except OSError:
         if not ignore_errors:
             raise
-
-
-def create_junction(target: Path, link: Path) -> None:
-    if sys.platform != "win32":
-        raise OSError("directory junctions are supported only on Windows")
-    import _winapi
-
-    _winapi.CreateJunction(str(target), str(link))
 
 
 def team_config_state(project_root: Path, existing_text: str | None, config_text: str) -> str:
@@ -1244,6 +1262,328 @@ def retirement_json(retirement: Retirement) -> dict[str, object]:
         "custom_unused": [{"skill": skill, "file": custom(name)} for skill, name in retirement.unused],
         "install_offers": list(retirement.install_offers),
     }
+
+
+_WORKFLOW_ENUM_GUARD = re.compile(
+    r"\{%-?\s*if\s+(?P<path>(?:workflow|agent)(?:\.[A-Za-z0-9_-]+)+)\s+not\s+in\s+"
+    r"(?P<allowed>\([^)]*\)|\[[^\]]*\])\s*-?%\}\s*\{\{-?\s*halt\s*\(",
+    re.DOTALL,
+)
+_WORKFLOW_MIN_GUARD = re.compile(
+    r"\{%-?\s*if\s+(?P<path>(?:workflow|agent)(?:\.[A-Za-z0-9_-]+)+)\s*<\s*"
+    r"(?P<minimum>-?\d+)\s*-?%\}\s*\{\{-?\s*halt\s*\(",
+    re.DOTALL,
+)
+
+
+def _custom_leaf_paths(table: dict[str, object], prefix: tuple[str, ...] = ()) -> set[tuple[str, ...]]:
+    """Key path tuples in a customization override table (empty tables yield their own path)."""
+    leaves: set[tuple[str, ...]] = set()
+    for key, value in table.items():
+        path = (*prefix, key)
+        if isinstance(value, dict) and value:
+            leaves |= _custom_leaf_paths(value, path)
+        else:
+            leaves.add(path)
+    return leaves
+
+
+def _schema_declares(defaults: dict[str, object], path: tuple[str, ...]) -> bool:
+    """True when `defaults` (from `customize.toml`) declares key `path`, allowing keys under open `{}` subtables."""
+    node: object = defaults
+    for index, part in enumerate(path):
+        if not isinstance(node, dict):
+            return False
+        if index > 0 and len(node) == 0:
+            return True
+        if part not in node:
+            return False
+        node = node[part]
+    return True
+
+
+def _extract_template_guards(skill_dir: Path) -> tuple[dict[str, tuple[object, ...]], dict[str, int]]:
+    """Extract literal enum and lower-bound `halt(...)` guards from a rendered skill's `workflow.md`."""
+    workflow_md = skill_dir / "workflow.md"
+    try:
+        if not workflow_md.is_file():
+            return {}, {}
+        text = workflow_md.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError):
+        return {}, {}
+    enum_guards: dict[str, tuple[object, ...]] = {}
+    for match in _WORKFLOW_ENUM_GUARD.finditer(text):
+        try:
+            parsed = ast.literal_eval(match.group("allowed"))
+        except (SyntaxError, ValueError):
+            continue
+        if isinstance(parsed, (tuple, list)) and parsed and all(isinstance(x, (str, int, float, bool)) for x in parsed):
+            enum_guards[match.group("path")] = tuple(parsed)
+    min_guards: dict[str, int] = {
+        match.group("path"): int(match.group("minimum")) for match in _WORKFLOW_MIN_GUARD.finditer(text)
+    }
+    return enum_guards, min_guards
+
+
+def _keyed_table_field(items: list[object]) -> str | None:
+    """Return the keyed merge field (`code` or `id`) when every default entry declares it as a non-empty string."""
+    if not items or not all(isinstance(item, dict) for item in items):
+        return None
+    for candidate in _KEYED_MERGE_FIELDS:
+        if all(isinstance(item.get(candidate), str) and item[candidate] for item in items):
+            return candidate
+    return None
+
+
+def _validate_declared_values(
+    override: dict[str, object],
+    defaults: dict[str, object],
+    enum_guards: dict[str, tuple[object, ...]],
+    min_guards: dict[str, int],
+    *,
+    is_rendered: bool = False,
+    prefix: str = "",
+    issues: list[dict[str, object]],
+) -> None:
+    """Validate declared override leaves against `customize.toml` types and `workflow.md` halt guards."""
+    for key, value in sorted(override.items()):
+        path = f"{prefix}{key}"
+        if key not in defaults:
+            continue
+        default = defaults[key]
+        if isinstance(default, dict):
+            if not isinstance(value, dict):
+                issues.append(
+                    {
+                        "key": path,
+                        "value": value,
+                        "reason": f"{path} must be a table, got {type(value).__name__}",
+                    }
+                )
+            elif default:
+                _validate_declared_values(
+                    value,
+                    default,
+                    enum_guards,
+                    min_guards,
+                    is_rendered=is_rendered,
+                    prefix=f"{path}.",
+                    issues=issues,
+                )
+            continue
+        if isinstance(value, dict):
+            if not value:
+                issues.append(
+                    {
+                        "key": path,
+                        "value": value,
+                        "reason": f"{path} must be {type(default).__name__}, got table",
+                    }
+                )
+            continue
+        # Non-rendered skills allow polymorphic `workflow.on_complete` (either a string scalar or list of strings).
+        if not is_rendered and path == "workflow.on_complete" and isinstance(default, (str, list)):
+            if isinstance(value, str):
+                continue
+            if isinstance(value, list):
+                if any(not isinstance(item, str) for item in value):
+                    issues.append(
+                        {
+                            "key": path,
+                            "value": value,
+                            "reason": f"{path} entries must be strings",
+                        }
+                    )
+                continue
+            issues.append(
+                {
+                    "key": path,
+                    "value": value,
+                    "reason": f"{path} must be str or list of strings, got {type(value).__name__}",
+                }
+            )
+            continue
+        if isinstance(default, list):
+            if not isinstance(value, list):
+                issues.append(
+                    {
+                        "key": path,
+                        "value": value,
+                        "reason": f"{path} must be a list, got {type(value).__name__}",
+                    }
+                )
+            elif default and all(isinstance(item, dict) for item in default):
+                if any(not isinstance(item, dict) for item in value):
+                    issues.append(
+                        {
+                            "key": path,
+                            "value": value,
+                            "reason": f"{path} entries must be tables",
+                        }
+                    )
+                else:
+                    merge_key = _keyed_table_field(default)
+                    if merge_key is not None:
+                        for item in value:
+                            raw_id = item.get(merge_key)
+                            if not isinstance(raw_id, str) or not raw_id:
+                                issues.append(
+                                    {
+                                        "key": path,
+                                        "value": value,
+                                        "reason": f"{path} entries must define a non-empty string `{merge_key}`",
+                                    }
+                                )
+                                break
+            elif (default and all(isinstance(item, str) for item in default)) or (
+                not default and (is_rendered or key in _STRING_LIST_CUSTOM_KEYS)
+            ):
+                if any(not isinstance(item, str) for item in value):
+                    issues.append(
+                        {
+                            "key": path,
+                            "value": value,
+                            "reason": f"{path} entries must be strings",
+                        }
+                    )
+            continue
+        if type(value) is not type(default):
+            issues.append(
+                {
+                    "key": path,
+                    "value": value,
+                    "reason": f"{path} must be {type(default).__name__}, got {type(value).__name__}",
+                }
+            )
+            continue
+        if path in enum_guards:
+            allowed = enum_guards[path]
+            if not any(type(value) is type(opt) and value == opt for opt in allowed):
+                allowed_list = list(allowed)
+                issues.append(
+                    {
+                        "key": path,
+                        "value": value,
+                        "allowed": allowed_list,
+                        "reason": f"{path} must be one of {', '.join(str(opt) for opt in allowed_list)}, not {value!r}",
+                    }
+                )
+                continue
+        if path in min_guards and isinstance(value, int) and not isinstance(value, bool):
+            minimum = min_guards[path]
+            if value < minimum:
+                issues.append(
+                    {
+                        "key": path,
+                        "value": value,
+                        "minimum": minimum,
+                        "reason": f"{path} must be at least {minimum}, not {value}",
+                    }
+                )
+
+
+def incompatible_customizations(
+    project_root: Path,
+    installation: Installation,
+    *,
+    scoped_skills: set[str] | None = None,
+    retired_names: set[str] = frozenset(),
+) -> list[dict[str, object]]:
+    """Installed skills whose `_bmad/custom/<skill>{,.user}.toml` sets undeclared keys, invalid values, or bad TOML."""
+    custom = project_root / "_bmad" / "custom"
+    try:
+        has_custom_dir = custom.is_dir()
+    except OSError:
+        has_custom_dir = False
+
+    entries: list[dict[str, object]] = []
+    for skill_name in sorted(installation.folders):
+        if skill_name in retired_names:
+            continue
+        if scoped_skills is not None and skill_name not in scoped_skills:
+            continue
+        skill_dir = installation.folders[skill_name]
+        customize_path = skill_dir / "customize.toml"
+        try:
+            has_customize = customize_path.is_file()
+        except OSError:
+            continue
+        if not has_customize:
+            continue
+
+        candidates: list[tuple[Path, str, bool]] = []
+        for suffix in (".toml", ".user.toml"):
+            filename = f"{skill_name}{suffix}"
+            if filename in RESERVED_CUSTOM_FILES:
+                continue
+            local_path = custom / filename
+            local_exists = False
+            if has_custom_dir:
+                try:
+                    local_exists = local_path.is_file()
+                except OSError:
+                    local_exists = False
+            if local_exists:
+                candidates.append((local_path, f"_bmad/custom/{filename}", False))
+            elif suffix == ".user.toml":
+                fallback = worktree_fallback_custom_file_path(project_root, filename)
+                if fallback is not None:
+                    candidates.append((fallback, shown_path(fallback, project_root), True))
+
+        if not candidates:
+            continue
+
+        try:
+            defaults = tomllib.loads(customize_path.read_text(encoding="utf-8-sig"))
+        except (OSError, UnicodeError, tomllib.TOMLDecodeError):
+            continue
+        if not isinstance(defaults, dict):
+            continue
+
+        is_rendered = (skill_dir / "workflow.md").is_file()
+        enum_guards, min_guards = _extract_template_guards(skill_dir)
+
+        for override_path, label, cross_boundary in candidates:
+            try:
+                if cross_boundary:
+                    override = load_cross_boundary_toml(override_path)
+                else:
+                    override = tomllib.loads(override_path.read_text(encoding="utf-8-sig"))
+            except (OSError, UnicodeError, tomllib.TOMLDecodeError, ConfigError) as error:
+                entries.append(
+                    {
+                        "skill": skill_name,
+                        "file": label,
+                        "undeclared_keys": [],
+                        "parse_error": str(error),
+                    }
+                )
+                continue
+            if not isinstance(override, dict):
+                continue
+            undeclared = sorted(
+                ".".join(path) for path in _custom_leaf_paths(override) if not _schema_declares(defaults, path)
+            )
+            invalid_values: list[dict[str, object]] = []
+            _validate_declared_values(
+                override,
+                defaults,
+                enum_guards,
+                min_guards,
+                is_rendered=is_rendered,
+                issues=invalid_values,
+            )
+            if undeclared or invalid_values:
+                entry: dict[str, object] = {
+                    "skill": skill_name,
+                    "file": label,
+                    "undeclared_keys": undeclared,
+                }
+                if invalid_values:
+                    entry["invalid_values"] = invalid_values
+                entries.append(entry)
+
+    return entries
 
 
 def remove_retired(
@@ -2003,7 +2343,15 @@ def status_report(
     unmet = unmet_requirements(installation, skill_root, module=code)
     gitignore_state = custom_gitignore_state(project_root)
     problems.extend(custom_gitignore_problems(gitignore_state))
-    retirement = retirement_report(project_root, skill_root, installation, retired_skills(scoped, installation.modules))
+    retired = retired_skills(scoped, installation.modules)
+    retirement = retirement_report(project_root, skill_root, installation, retired)
+    scoped_skills = None if selected is None else {selected.folder, *selected.skills}
+    incompatible = incompatible_customizations(
+        project_root,
+        installation,
+        scoped_skills=scoped_skills,
+        retired_names={entry.name for entry in retired},
+    )
     setup_owed = (
         not bmad.is_dir()
         or shared_state != "current"
@@ -2049,10 +2397,12 @@ def status_report(
         "unmet_recommendations": unmet_recommendations(installation, skill_root, module=code),
         "problems": problems,
         **retirement_json(retirement),
+        "custom_incompatible": incompatible,
         "current": (
             next_command is None
             and not unmet
             and not problems
+            and not incompatible
             and not installation.missing_records
             and all(state in settled for state in update_states)
         ),
@@ -2333,10 +2683,8 @@ def read_plain_tree(root: Path) -> PlainTree:
 def shared_scripts_tree(src: Path) -> PlainTree:
     """Only the shared runtime scripts belong in `_bmad/scripts/`; installer and authoring tools stay in the skill."""
     tree = read_plain_tree(src)
-    return PlainTree(
-        (),
-        tuple(item for item in tree.files if len(item[0].parts) == 1 and item[0].name in SHARED_SCRIPTS),
-    )
+    files = tuple(item for item in tree.files if len(item[0].parts) == 1 and item[0].name in SHARED_SCRIPTS)
+    return PlainTree((), files)
 
 
 def tree_matches(root: Path, expected: PlainTree) -> bool:
@@ -2458,11 +2806,31 @@ def flatten_module_answers(
         answers[identifier] = value
 
 
+def stored_module_answers(
+    modules: tuple[InstalledModule, ...],
+    config: dict,
+    user_config: dict,
+) -> dict[tuple[str, str], object]:
+    """Current values for already-answered questions so retrying an interrupted --module-answers run stays valid."""
+    saved: dict[tuple[str, str], object] = {}
+    for installed in modules:
+        for question in installed.questions:
+            current: object = user_config if question.scope == "user" else config
+            for part in ("modules", question.module, *question.key.split(".")):
+                if not isinstance(current, dict) or part not in current:
+                    break
+                current = current[part]
+            else:
+                saved[(question.module, question.key)] = current
+    return saved
+
+
 def validate_module_answers(
     supplied: dict[tuple[str, str], str] | None,
     pending: tuple[ConfigQuestion, ...],
     *,
     source: Path | None = None,
+    already_saved: dict[tuple[str, str], object] | None = None,
 ) -> dict[tuple[str, str], str]:
     answers = supplied or {}
     if source is not None:
@@ -2480,7 +2848,8 @@ def validate_module_answers(
         ):
             raise Exception(f"{source_label} must map (module, key) pairs to strings")
     expected = {(question.module, question.key) for question in pending}
-    extra = sorted(set(answers) - expected)
+    saved = already_saved or {}
+    extra = sorted(key for key in set(answers) - expected if not (key in saved and saved[key] == answers[key]))
     if extra:
         module, key = extra[0]
         raise Exception(f"{source_label} contains modules.{module}.{key}, which is not a pending question")
@@ -2655,74 +3024,48 @@ def materialize_bmad(
 ) -> None:
     bmad = project_root / "_bmad"
     project_root.mkdir(parents=True, exist_ok=True)
-    # One attempt, not mkdtemp: on Windows, older Pythons' mkdtemp takes "access denied"
-    # for a name collision and tries the next name, some two billion times. Setup
-    # would hang in a folder it cannot write to instead of reporting the failure.
-    staging = project_root / f"_bmad.setup-{os.urandom(8).hex()}"
-    staging.mkdir(mode=0o700)
-    try:
-        # Seed staging so custom/, extra *.user.toml, and leftovers
-        # survive replace_dir.
-        custom_junction_target: Path | None = None
-        if bmad.exists():
-            scripts = bmad / "scripts"
-            custom = bmad / "custom"
-            if is_junction(custom):
-                custom_junction_target = _link_target(custom)
 
-            def ignore_links(directory: str, _names: list[str]) -> set[str]:
-                if Path(directory) != bmad:
-                    return set()
-                ignored: set[str] = set()
-                if is_link(scripts):
-                    ignored.add("scripts")
-                if custom_junction_target is not None:
-                    ignored.add("custom")
-                return ignored
-
-            shutil.copytree(
-                bmad,
-                staging,
-                dirs_exist_ok=True,
-                symlinks=True,
-                ignore=ignore_links,
-            )
-            if custom_junction_target is not None:
-                create_junction(custom_junction_target, staging / "custom")
+    def stage(root: Path) -> None:
         stage_bmad(
-            staging,
+            root,
             scripts_src=scripts_src,
             config_text=config_text,
             module_trees=module_trees,
             user_config_text=user_config_text,
             custom_renames=custom_renames,
         )
-        if not bmad.exists():
-            # Staging is private while it fills; a new _bmad gets the mode a plain mkdir would.
-            # An existing one keeps its own mode, which copytree carried onto staging.
-            publish_dir_mode(staging)
-        replace_dir(staging, bmad)
-    except Exception:
+
+    if bmad.exists():
+        # Only what setup owns changes, in place: other sessions write memory, state, and renders under _bmad meanwhile.
+        stage(bmad)
+    else:
+        build_beside(bmad, stage)
+
+
+def build_beside(dest: Path, fill: Callable[[Path], None]) -> None:
+    """Fill a new folder beside `dest`, then swap it in, so a failed copy leaves `dest` as it was."""
+    # One attempt, not mkdtemp: on Windows, older Pythons' mkdtemp takes "access denied"
+    # for a name collision and tries the next name, some two billion times. Setup
+    # would hang in a folder it cannot write to instead of reporting the failure.
+    staging = dest.with_name(f"{dest.name}.setup-{os.urandom(8).hex()}")
+    staging.parent.mkdir(parents=True, exist_ok=True)
+    staging.mkdir()
+    try:
+        fill(staging)
+        if dest.is_file():
+            unlink_force(dest)
+        replace_dir(staging, dest)
+    except BaseException:
         rmtree_force(staging, ignore_errors=True)
         raise
 
 
-def publish_dir_mode(path: Path) -> None:
-    """Give a private staging folder the mode a plain mkdir would give it under the umask."""
-    if sys.platform == "win32":
-        return  # POSIX mode bits do not apply; Windows staging inherits its ACLs.
-    mask = os.umask(0o022)
-    os.umask(mask)
-    # Keep a setgid bit staging inherited from a shared parent, as a plain mkdir would.
-    path.chmod((0o777 & ~mask) | (path.stat().st_mode & stat.S_ISGID))
-
-
 def replace_dir(src: Path, dest: Path) -> None:
-    if not dest.exists():
+    if not present(dest):
         src.rename(dest)
         return
     # Not mkdtemp: Windows refuses a rename onto an existing directory.
-    backup = dest.with_name(f"_bmad.old-{datetime.datetime.now():%Y%m%d-%H%M%S}")
+    backup = dest.with_name(f"{dest.name}.old-{os.urandom(8).hex()}")
     try:
         dest.rename(backup)
     except PermissionError as error:
@@ -2731,8 +3074,8 @@ def replace_dir(src: Path, dest: Path) -> None:
         # Windows refuses to move a folder while any process uses something inside it; a missing rename
         # permission raises the same error, so both causes are named.
         raise Exception(
-            f"cannot replace {dest.name}: a file or folder inside it may be in use, such as a terminal or editor open "
-            f"there; close it and run setup again, or check that you may rename {dest.name} ({error})"
+            f"cannot replace {dest}: a file or folder inside it may be in use, such as a terminal or editor open "
+            f"there; close it and run setup again, or check that you may rename {dest} ({error})"
         ) from error
     try:
         src.rename(dest)
@@ -2742,7 +3085,7 @@ def replace_dir(src: Path, dest: Path) -> None:
     try:
         rmtree_force(backup)
     except OSError as error:
-        raise Exception(f"{dest.name} was updated, but old backup {backup} could not be removed: {error}") from error
+        raise Exception(f"{dest} was updated, but old backup {backup} could not be removed: {error}") from error
 
 
 def stage_bmad(
@@ -2754,8 +3097,8 @@ def stage_bmad(
     user_config_text: str | None,
     custom_renames: tuple[tuple[str, str], ...] = (),
 ) -> None:
+    # Scripts and directories first: a failed copy or mkdir leaves config and answers untouched for retries.
     ensure_scripts(staging / "scripts", scripts_src)
-    ensure_file(staging / "config.toml", config_text)
     for code, tree in module_trees.items():
         ensure_plain_tree(staging / code / "scripts", tree)
     render = staging / "render"
@@ -2765,11 +3108,14 @@ def stage_bmad(
         write_text(render_gitignore, RENDER_GITIGNORE)
     custom = staging / "custom"
     ensure_dir(custom)
-    if is_link(custom) or not custom.is_dir():
+    custom_ready = not is_link(custom) and custom.is_dir()
+    if custom_ready:
+        gitignore = custom / ".gitignore"
+        if not present(gitignore):
+            write_text(gitignore, CUSTOM_GITIGNORE)
+    ensure_file(staging / "config.toml", config_text)
+    if not custom_ready:
         return
-    gitignore = custom / ".gitignore"
-    if not present(gitignore):
-        write_text(gitignore, CUSTOM_GITIGNORE)
     if user_config_text is not None:
         write_force(custom / "config.user.toml", user_config_text, private=True)
     for old, new in custom_renames:
@@ -2780,18 +3126,17 @@ def ensure_scripts(dest: Path, src: Path) -> None:
     source = shared_scripts_tree(src)
     if tree_matches(dest, source):
         return
-    if is_link(dest) or dest.is_file():
-        unlink_force(dest)
-    elif dest.exists():
-        rmtree_force(dest)
-    dest.mkdir(parents=True)
-    for relative in source.directories:
-        dest.joinpath(*relative.parts).mkdir(parents=True, exist_ok=True)
-    for relative, _content in source.files:
-        target = dest.joinpath(*relative.parts)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src.joinpath(*relative.parts), target)
-        os.chmod(target, target.stat().st_mode | stat.S_IWUSR)
+
+    def fill(staging: Path) -> None:
+        for relative in source.directories:
+            staging.joinpath(*relative.parts).mkdir(parents=True, exist_ok=True)
+        for relative, _content in source.files:
+            target = staging.joinpath(*relative.parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src.joinpath(*relative.parts), target)
+            os.chmod(target, target.stat().st_mode | stat.S_IWUSR)
+
+    build_beside(dest, fill)
 
 
 def ensure_plain_tree(dest: Path, source: PlainTree) -> None:
@@ -2805,17 +3150,16 @@ def ensure_plain_tree(dest: Path, source: PlainTree) -> None:
         return
     if tree_matches(dest, source):
         return
-    if is_link(dest) or dest.is_file():
-        unlink_force(dest)
-    elif dest.exists():
-        rmtree_force(dest)
-    dest.mkdir(parents=True)
-    for relative in source.directories:
-        dest.joinpath(*relative.parts).mkdir(parents=True, exist_ok=True)
-    for relative, content in source.files:
-        target = dest.joinpath(*relative.parts)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(content)
+
+    def fill(staging: Path) -> None:
+        for relative in source.directories:
+            staging.joinpath(*relative.parts).mkdir(parents=True, exist_ok=True)
+        for relative, content in source.files:
+            target = staging.joinpath(*relative.parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+
+    build_beside(dest, fill)
 
 
 def write_text(path: Path, content: str) -> None:
@@ -2831,32 +3175,40 @@ def write_force(path: Path, content: str, *, ensure_newline: bool = True, privat
     text = content if (not ensure_newline or content.endswith("\n")) else content + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     data = encode_like(text, path.read_bytes() if path.is_file() and not is_link(path) else None)
-    if private and sys.platform != "win32" and not path.exists() and not is_link(path):
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        fd_owned = False
-        try:
-            try:
-                os.fchmod(fd, 0o600)
-            except OSError:
-                pass
-            fd_owned = True
-            with os.fdopen(fd, "wb") as handle:
-                handle.write(data)
-        except Exception:
-            if not fd_owned:
-                try:
-                    os.close(fd)
-                except OSError:
-                    pass
-            raise
+    if is_link(path):
+        path.write_bytes(data)
         return
+    # Written beside, then renamed over: other sessions read these config files while setup runs.
+    existing_mode = os.lstat(path).st_mode if path.is_file() else None
+    tmp = path.with_name(f".{path.name}.{os.urandom(6).hex()}.tmp")
+    open_mode = 0o600 if (private or existing_mode is not None) else 0o666
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), open_mode)
+    fd_owned = False
     try:
-        path.write_bytes(data)
-    except PermissionError:
-        if is_link(path) or not path.exists():
-            raise
-        os.chmod(path, os.lstat(path).st_mode | stat.S_IWRITE)
-        path.write_bytes(data)
+        if not WINDOWS:
+            if existing_mode is not None:
+                os.fchmod(fd, stat.S_IMODE(existing_mode) | stat.S_IWUSR)
+            elif private:
+                os.fchmod(fd, 0o600)
+        fd_owned = True
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.replace(tmp, path)
+        except PermissionError:
+            if not WINDOWS or existing_mode is None:
+                raise
+            os.chmod(path, existing_mode | stat.S_IWRITE)  # Windows refuses to replace a read-only file
+            os.replace(tmp, path)
+    except BaseException:
+        if not fd_owned:
+            with contextlib.suppress(OSError):
+                os.close(fd)
+        with contextlib.suppress(OSError):
+            tmp.unlink(missing_ok=True)
+        raise
 
 
 def encode_like(text: str, old: bytes | None) -> bytes:

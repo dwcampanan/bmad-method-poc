@@ -7,7 +7,7 @@ related: [method/ticketing-and-epics, method/monorepo-and-polyrepo, method/worki
 
 # Setting Up and Driving the Ticket Tree
 
-- **Store location:** `core.active_initiative` under `core.output_folder` (`_bmad-output` by default) accepts any container root (`program-*`, `initiative-*`, `epic-*`, or nested `program-x/tickets/initiative-y`). Standalone tickets go in `{output_folder}/backlog/`.
+- **Store location:** `core.active_initiative` under `core.output_folder` (`_bmad-output` by default) accepts any container root (`program-*`, `initiative-*`, `epic-*`, or nested `program-x/tickets/initiative-y`). When unset, `tickets.py` falls back to the sole top-level container under `{output_folder}` (with 0 or 2+ containers it errors). Standalone tickets go in `{output_folder}/backlog/`.
 - **Unadopted runs:** Place briefs, PRDs, UX (`DESIGN.md`, `EXPERIENCE.md`, mockups), and arch folders inside their container (`<epic>/ux-epic-<slug>/` for epics); Sofia reconciles them into `companions:`/`sources:` in one pass and flags conflicts.
 - **Trackers:** The git-versioned Markdown + `tickets.toml` repo store is the default and best tested. External trackers (GitHub Issues, Jira, Linear, Notion, Trello) configure via `"set up the ticket store"` into `_bmad/custom/ticketing-store-config.toml` and publish via `publication` (`at_inception` or `on_start`).
 
@@ -20,8 +20,8 @@ related: [method/ticketing-and-epics, method/monorepo-and-polyrepo, method/worki
 | `"Plan the first epic's stories"` | Slices chunky stories in `tickets.toml` + drafts Refined Stories (`story-*.md`) by default. |
 | `"Refine story 1.2"` / `"File a bug: ..."` | Authors/updates `story-*.md` ACs or creates a `backlog/` leaf. |
 | `"What's ready?"` / `"What's next?"` | Reports `ready_to_refine`, `ready_to_start`, `in_progress`, `blocked` (with recursive program rollup). |
-| `"Mark story 1.2 done"` | Updates plan status via `tickets.py mark` (`done` is always human/orchestrator-marked). |
+| `"Mark story 1.2 done"` | Updates result/plan status via `tickets.py mark` (`done` is always human/orchestrator-marked). |
 
-## Handoff to `bmad-build`
+## Handoff to `bmad-agent-dev`
 
-Start a fresh chat per story (`"build story 1.2"`). `bmad-build` loads the Refined Story, epic, and linked UX/arch companions into plan `context:` and advances status to `built`.
+Start a fresh chat per story (`"build story 1.2"`), or run `ORCHESTRATE` (`"orchestrate this epic"`) to coordinate ready stories across fresh workers and worktrees. Amelia (`bmad-agent-dev`) reads the Refined Story, epic, and linked UX/arch companions directly, implements and verifies the work, writes `<slug>-result.md` (plus `epic-<slug>-result.md` when orchestrated), and advances status to `built`.
