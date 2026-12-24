@@ -195,7 +195,12 @@ Winston aplica tres principios:
 
 Artefactos por nivel: `arch-spine` (iniciativa: stack, costuras, autenticación, telemetría, índice de contratos), `arch-epic` (épica: migraciones, cargas útiles, flujos de estado y `contract.yaml`) y documentos independientes como el ADR (`decision-record`), la evaluación tecnológica, el diseño de API o la revisión de seguridad.
 
-En este proyecto, la arquitectura además debe respetar la [arquitectura de referencia](<../estandares/Arquitectura de referencia — Clean Architecture en .NET.md>) de la organización (tres proyectos por servicio y prueba NetArchTest).
+En este proyecto, la arquitectura además debe respetar la [arquitectura de referencia](<../estandares/Arquitectura de referencia — Clean Architecture en .NET.md>) de la organización (tres proyectos por servicio y prueba NetArchTest). El recorrido completo con Winston está en la [fase 3](03-arquitectura-spine.md).
+
+Dos lecciones de la columna de este proyecto:
+
+- **Las versiones se verifican con herramientas, no de memoria.** Winston propuso MongoDB 8.3 y, al consultar la documentación vigente, la corrigió a 8.0, la línea estable autoalojada. Pide siempre la fecha de verificación del stack.
+- **Los ambientes se preparan antes de desarrollar.** Keycloak, el servicio de secretos, la base con TLS y los certificados quedan como una decisión propia (AD-17) con una lista de pasos verificables. Así la primera historia de producto no carga con la infraestructura.
 
 ## 11. Patrones de desarrollo
 

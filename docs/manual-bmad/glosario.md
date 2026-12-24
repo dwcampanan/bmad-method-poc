@@ -27,7 +27,7 @@ Todo ID se escribe con prefijo, guion y número, y va acompañado de un nombre c
 | `INIT-01`… | Iniciativa dentro de un programa | PRD de programa (John) | Sofia crea `initiative-<slug>/` | — (no hay programa) |
 | `UJ-N` | Recorrido de usuario de punta a punta (*user journey*) | PRD (John) | Épicas e historias lo usan como guía | UJ-1: el paciente agenda solo |
 | `OQ-N` | Pregunta abierta o decisión diferida, con responsable y plazo | Cualquier documento facilitado | El responsable la resuelve en su momento | OQ-6: diseño de la auditoría, para Winston |
-| `AD-n` | Decisión de arquitectura dentro de un documento de Winston | `arch-spine` o `arch-epic` (Winston) | Se verifica contra OKR e INV | Aparecerá en la arquitectura |
+| `AD-n` | Decisión de arquitectura dentro de un documento de Winston | `arch-spine` o `arch-epic` (Winston) | Se verifica contra OKR e INV; los `arch-epic` y las historias la citan | AD-6: integridad de la agenda por índices únicos |
 | `BR-N`, `RULE-N` | Requisito y regla de negocio de un BRD | `brd` (Mary) | Se conservan al pasar al PRD | — |
 | `R-N` | Riesgo para la iniciativa (convención de este PRD, no de BMad) | Sección de riesgos del PRD | Responsable de la medida prevista | R-1: la base de seguridad retrasa E01 |
 | `SC-N` | Criterio de éxito del brief | `brief` (Mary) | John lo convierte en OKR | SC-5: confirmación en menos de 5 minutos |
@@ -57,6 +57,10 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | **SRS** | *Software Requirements Specification*: línea base regulada o contratada. |
 | **SOT** | *Source of Truth*: el archivo contenedor de cada nivel (`initiative-*.md`, `epic-*.md`) que mantiene Sofia como fuente de verdad. |
 | **MVP** | Producto mínimo viable. |
+| **BFF** | *Backend for Frontend*: servidor que hace el login en nombre del navegador, guarda los tokens y solo le entrega una cookie de sesión. Aquí vive en `Agendamiento.Gateway` (AD-2). |
+| **JWE** | *JSON Web Encryption*: cifrado de la carga útil de una solicitud o respuesta, además de TLS. Aquí, entre las aplicaciones y el Gateway (AD-4). |
+| **CSFLE** | *Client-Side Field Level Encryption*: el backend cifra cada campo sensible antes de escribirlo en MongoDB, y la base nunca ve el valor (AD-8). |
+| **Outbox** (bandeja de salida) | Patrón que guarda el mensaje por enviar en la misma transacción que el cambio, y un proceso aparte lo envía después. Evita citas sin correo y correos sin cita (AD-11). |
 
 ## El árbol de trabajo
 
@@ -98,6 +102,9 @@ Atención: el PRD de iniciativa **prohíbe** `FR` y `REQ`, porque los requisitos
 | **`DESIGN.md`** | Contrato visual de Sally: tokens, componentes compartidos, marca. |
 | **`EXPERIENCE.md`** | Contrato de experiencia de Sally: arquitectura de la información, flujos y estados de pantalla. |
 | **`BRAND.md`** | Identidad de marca (plantilla `brand-identity`). |
+| ***arch-spine*** (columna de arquitectura) | Arquitectura base de una iniciativa (Winston): stack, límites, decisiones `AD-n`, ambientes, índice de contratos y mapa de capacidades. Solo fija las costuras entre épicas. |
+| **`Binds` / `Prevents` / `Rule` / `Why`** | Etiquetas de cada decisión `AD-n`: a qué épicas obliga, qué incompatibilidad evita, sus reglas verificables y su porqué. Quedan en inglés porque la plantilla y la revisión las buscan por ese nombre. |
+| **Radar de acoplamiento** | Sección del *arch-spine* que revisa las notas «Reservado para esta épica» del PRD y sube a la columna las que afectan a varias épicas. |
 | **`contract.yaml`** | Contrato técnico de una épica (cargas útiles, esquemas) que produce `arch-epic`. |
 | **Índice de contratos** (*Contract Index*) | Lista de contratos técnicos compartidos en `arch-spine`. |
 | **Vista HTML** | Versión para lectores de un documento final, generada al cerrar. El `.md` sigue siendo la fuente. |

@@ -142,7 +142,7 @@ El brief también pasó de la plantilla 1.3.0 a la 1.4.0, sin cambios de conteni
 
 ## Siguiente paso
 
-1. Diseña la arquitectura base con Winston (`/bmad-agent-architect`, plantilla *arch-spine*), en un chat nuevo. Aquí es obligatoria: el PRD fija Keycloak, JWE y cifrado, y la arquitectura de referencia de `docs/estandares/` define los proyectos y las capas del backend.
+1. Diseña la arquitectura base con Winston (`/bmad-agent-architect`, plantilla *arch-spine*), en un chat nuevo. Aquí es obligatoria: el PRD fija Keycloak, JWE y cifrado, y la arquitectura de referencia de `docs/estandares/` define los proyectos y las capas del backend. Ver la [fase 3](03-arquitectura-spine.md).
 2. Opcional: el sistema de UX con Sally (`/bmad-agent-ux-designer`, plantilla *ux-system*), porque hay dos interfaces (web y móvil).
 3. Divide la iniciativa en épicas e historias con Sofia (`/bmad-agent-po`), empezando por la Epic Inception de E01.
 
