@@ -106,7 +106,7 @@ Winston trabajó en modo libre, igual que John.
 - **Las etiquetas de cada decisión quedan en inglés.** La plantilla exige `Binds`, `Prevents`, `Rule` y `Why`, y la revisión las busca por ese nombre. Los títulos de sección sí se tradujeron al cerrar, como en el PRD.
 - **La plantilla trae una sección de IA.** *AI and probabilistic boundaries* aplica solo si el sistema usa LLM o componentes probabilísticos. Aquí se descartó y el motor la quitó al cerrar.
 - **Sin `gh`, Winston consulta GitHub por su API REST.** Para verificar versiones usó `Invoke-RestMethod` contra la API de GitHub y NuGet. No hace falta instalar nada, pero la consulta es más lenta.
-- **Una decisión de arquitectura puede contradecir `AGENTS.md`.** AD-9 usa Infisical en desarrollo, y `AGENTS.md` dice «user-secrets en desarrollo». Winston no edita `AGENTS.md`: lo deja como pregunta abierta para `bmad-project-context`.
+- **Una decisión de arquitectura puede contradecir `AGENTS.md`.** AD-9 usa Infisical en desarrollo, y `AGENTS.md` decía «user-secrets en desarrollo». Winston no edita `AGENTS.md`: lo deja como pregunta abierta. Mary lo corrigió con `bmad-project-context`, que muestra el diff y qué pasa con cada regla antes de escribir. Hazlo antes de la primera historia: Amelia lee `AGENTS.md` en cada sesión y habría seguido la regla antigua.
 
 ## Recomendaciones para otro desarrollador
 

@@ -215,7 +215,7 @@ El proyecto usa GitFlow con GitVersion. Las reglas completas están en [`AGENTS.
 - Las ramas de release y hotfix llevan la versión completa (`release/0.1.0`, nunca `release/0.1`).
 - No crees tags a mano ni fijes la versión: la calcula GitVersion. El producto arranca en `0.1.0`.
 - Commits y títulos de PR con [Conventional Commits](https://www.conventionalcommits.org/es/), en español e imperativo: `feat(api): agregar endpoint de agendamiento`. Usa `!` para una ruptura de contrato.
-- Nunca subas secretos ni cadenas de conexión: usa user-secrets en desarrollo.
+- Nunca subas secretos, cadenas de conexión ni certificados: los secretos viven en Infisical, también en desarrollo. User-secrets guarda solo la credencial para leer Infisical.
 - No subas archivos personales: `.claude/settings.local.json` y los `*.user.toml` ya están en `.gitignore`.
 
 ## Actualizar BMad
