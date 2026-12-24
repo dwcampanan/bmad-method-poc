@@ -95,7 +95,7 @@ Señales transversales que aparecen en las notas «Reservado para esta épica» 
 flowchart LR
     Web[Web Angular] -->|cookie + JWE sobre TLS| Gw[Agendamiento.Gateway<br/>YARP + BFF + JWE]
     Pwa[PWA Blazor WebAssembly] -->|cookie + JWE sobre TLS| Gw
-    Gw -->|OIDC| KC[Keycloak]
+    Gw -->|OIDC y páginas de inicio de sesión| KC[Keycloak]
     Gw -->|token de Keycloak sobre TLS| Api[Agendamiento.Api<br/>endpoints]
     Api --> Core[Agendamiento.Core<br/>dominio + casos de uso]
     Api --> Infra[Agendamiento.Infrastructure<br/>adaptadores]
@@ -195,7 +195,12 @@ flowchart LR
 - **Prevents:** secretos en el repositorio, en `appsettings` o repartidos por componente.
 - **Rule:** Infisical autoalojado en un contenedor es el servicio de secretos de todos los ambientes, desarrollo incluido, con un entorno de Infisical por ambiente (`dev`, `qa`).
 - **Rule:** `Agendamiento.Api` y `Agendamiento.Gateway` leen sus secretos al arrancar con `Infisical.Sdk`, cada uno con su propia identidad de máquina y acceso solo a sus secretos.
-- **Rule:** Las credenciales de la identidad de máquina son lo único fuera de Infisical: user-secrets de .NET en desarrollo, variables de entorno del Compose en QA.
+- **Rule:** Fuera de Infisical solo quedan dos grupos: las credenciales de la identidad de máquina (user-secrets de .NET en desarrollo, variables de entorno del Compose en QA) y los secretos de arranque.
+- **Rule:** Un secreto de arranque es el que un contenedor de terceros necesita para arrancar: la clave de cifrado y `AUTH_SECRET` de Infisical, las contraseñas de PostgreSQL, Redis y MongoDB, el `keyFile` de MongoDB, la contraseña inicial y la de base de datos de Keycloak, y las claves privadas TLS. Es una excepción a INV-12: Infisical no puede entregar lo que se necesita antes de que funcione.
+- **Rule:** Ningún secreto que lee `Agendamiento.Api` o `Agendamiento.Gateway` es un secreto de arranque, salvo la clave privada TLS de cada uno.
+- **Rule:** Un script de `deploy/compose/` genera los secretos de arranque, distintos en cada ambiente, en archivos locales que Git ignora. El Compose los monta como archivo donde la imagen lo admite (MongoDB, PostgreSQL) y los pasa por variables desde un `.env` donde no (Infisical).
+- **Rule:** SI un secreto de arranque ya existe, ENTONCES el script lo conserva: Infisical no arranca si su clave de cifrado se reemplaza sin rotarla.
+- **Rule:** El gestor de contraseñas del equipo guarda una copia de los secretos de arranque de QA. Sin la clave de cifrado de Infisical se pierde la clave maestra de CSFLE, y los datos cifrados quedan ilegibles.
 - **Rule:** Infisical guarda la cadena de conexión de MongoDB, los secretos de los clientes de Keycloak, la clave privada de JWE, la clave maestra de CSFLE y las credenciales SMTP.
 - **Rule:** SI Infisical no responde al arrancar, ENTONCES el servicio no arranca, sin valores de respaldo.
 - **Rule:** En CI, cada job genera sus propios secretos de prueba efímeros y los pasa por variables de entorno; nunca usa secretos de `dev` ni de `qa`.
@@ -242,16 +247,21 @@ flowchart LR
 - **Rule:** `Agendamiento.Gateway` responde sus propios errores (sesión, antifalsificación, JWE) con el mismo formato.
 - **Rule:** Los clientes muestran el mensaje localizado que corresponde a `code`; el backend nunca envía texto para el usuario en un error.
 
-### AD-15 — Gateway con YARP y un origen por cliente
+### AD-15 — Gateway con YARP, un origen por cliente y otro para Keycloak
 
 - **Binds:** all
 - **Prevents:** CORS con credenciales, cookies que crucen sitios y un segundo punto de entrada a la API.
 - **Rule:** `Agendamiento.Gateway` es un host ASP.NET Core con YARP. Sirve la web en un origen y la PWA en otro, cada uno con su propia cookie de sesión.
 - **Rule:** En cada origen, el Gateway atiende `/bff` y reenvía `/api` hacia `Agendamiento.Api` (AD-2).
 - **Rule:** `Agendamiento.Api` solo acepta conexiones desde la red interna de Docker; su puerto no se publica en QA.
+- **Rule:** El Gateway sirve Keycloak en un tercer origen (por ejemplo, `auth.<dominio>`). Reenvía solo `/realms/` y `/resources/`, rechaza `/admin/` y `/realms/master/`, y sobrescribe los encabezados `X-Forwarded-*`. En ese origen no aplica JWE ni la sesión del BFF, y conserva la CSP de Keycloak.
+- **Rule:** Los tres orígenes son subdominios de un mismo dominio, para que la cookie `SameSite=Strict` (AD-2) funcione al volver del inicio de sesión.
+- **Rule:** La URL pública de Keycloak (opción `hostname`) es el emisor de todos los tokens. El Gateway y el Api se comunican con Keycloak por la red interna de Docker (`hostname-backchannel-dynamic`).
+- **Rule:** En QA, las consolas de administración de Keycloak e Infisical se publican solo en `127.0.0.1` de la máquina de QA.
 - **Rule:** El Gateway agrega los encabezados HSTS, CSP, `X-Content-Type-Options` y `frame-ancestors`, y no expone ninguna ruta de configuración de YARP.
-- **Rule:** Cada componente se comunica por TLS 1.2 o superior, también dentro de Docker (INV-10).
-- **Rule:** Un script de `deploy/compose/certs/` genera con OpenSSL una CA por ambiente y un certificado por contenedor (Gateway, Api, MongoDB, Keycloak, Infisical, Mailpit). Ni la CA ni los certificados se suben al repositorio.
+- **Rule:** Cada componente se comunica por TLS 1.2 o superior, también dentro de Docker (INV-10), con una única excepción: el tramo entre `infisical-proxy` e Infisical.
+- **Rule:** La imagen de Infisical no sirve TLS. Un contenedor `nginx` (`infisical-proxy`) termina TLS y es la única entrada a Infisical, que corre en una red interna compartida solo con ese proxy, PostgreSQL y Redis.
+- **Rule:** Un script de `deploy/compose/certs/` genera con OpenSSL una CA por ambiente y un certificado por contenedor (Gateway, Api, MongoDB, Keycloak, `infisical-proxy`, Mailpit). Ni la CA ni los certificados se suben al repositorio.
 
 ### AD-16 — Telemetría según el estándar de la organización
 
@@ -298,6 +308,7 @@ Versiones verificadas en la web el 2026-12-24. Se fija la línea; el parche exac
 | MongoDB .NET Driver y `MongoDB.Driver.Encryption` | 3.14 o superior (trazas nativas desde 3.7) |
 | Keycloak | 26.8.x (26.8.1 trae correcciones de seguridad) |
 | Infisical (autoalojado) y `Infisical.Sdk` | servidor: última imagen estable; SDK 2.3.x |
+| nginx (`infisical-proxy`) | última imagen estable de `nginx:alpine` |
 | Mailpit | última imagen estable de `axllent/mailpit` |
 | OpenTelemetry .NET | 1.19.x, según la guía de observabilidad |
 | Serilog.AspNetCore | 10.0.x, según la guía de observabilidad |
@@ -315,7 +326,7 @@ Versiones verificadas en la web el 2026-12-24. Se fija la línea; el parche exac
 | CI | GitHub Actions | Build, pruebas unitarias, de arquitectura y de API contra MongoDB y Mailpit en contenedores |
 | QA | Docker Compose en una máquina Windows | Todo el Compose, con Keycloak e Infisical propios del ambiente (entorno `qa`) |
 
-**Servicios del Compose:** `gateway` (YARP, BFF, archivos estáticos de Angular y de la PWA), `api`, `mongo` (*replica set* de un nodo), `keycloak`, `infisical` con su Redis, `postgres` (una base para Keycloak y otra para Infisical), `mailpit` y `otel-collector`. Solo el `gateway` publica un puerto en QA; las consolas de Keycloak, Infisical y Mailpit se publican solo en desarrollo.
+**Servicios del Compose:** `gateway` (YARP, BFF, archivos estáticos de Angular y de la PWA), `api`, `mongo` (*replica set* de un nodo), `keycloak`, `infisical` con su Redis y su entrada TLS `infisical-proxy` (nginx), `postgres` (una base para Keycloak y otra para Infisical), `mailpit` y `otel-collector`. En QA, solo el `gateway` publica un puerto hacia la red; las consolas de Keycloak e Infisical se publican solo en `127.0.0.1` de esa máquina (AD-15). La consola de Mailpit se publica solo en desarrollo.
 
 ### Preparación de ambientes
 
@@ -324,17 +335,17 @@ Lista que ejecuta el desarrollador con asesoramiento de arquitectura antes de la
 | # | Paso | Verificación |
 |---|---|---|
 | 1 | Instalar Docker Desktop (contenedores Linux) en el equipo de desarrollo y en la máquina Windows de QA | `docker compose version` responde |
-| 2 | Generar la CA del ambiente y los certificados de cada contenedor con el script de `deploy/compose/certs/`; confiar la CA en la máquina | `openssl verify -CAfile <CA> -verify_hostname <servicio>` acepta cada certificado; el navegador abre sin advertencia un servidor temporal (`openssl s_server -www`) que usa el certificado del Gateway |
-| 3 | Levantar `postgres` y luego Infisical; crear el proyecto `agendamiento`, los entornos `dev` y `qa`, y una identidad de máquina para el Api y otra para el Gateway | El SDK lee un secreto de prueba con cada identidad |
+| 2 | Generar la CA del ambiente y los certificados de cada contenedor con el script de `deploy/compose/certs/`; confiar la CA en la máquina; generar los secretos de arranque con su script (AD-9) | `openssl verify -CAfile <CA> -verify_hostname <servicio>` acepta cada certificado; el navegador abre sin advertencia un servidor temporal (`openssl s_server -www`) que usa el certificado del Gateway; `git status` no muestra ningún secreto ni certificado |
+| 3 | Levantar `postgres` y luego Infisical con `infisical-proxy`; crear el proyecto `agendamiento`, los entornos `dev` y `qa`, y una identidad de máquina para el Api y otra para el Gateway | El SDK lee por TLS un secreto de prueba con cada identidad |
 | 4 | Levantar MongoDB con TLS, autenticación y `keyFile`; iniciar el *replica set*; crear el usuario de la aplicación con permisos solo sobre su base | `rs.status()` muestra un primario; una transacción de prueba confirma |
 | 5 | Generar la clave maestra de CSFLE y la clave privada de JWE, y guardarlas en Infisical junto con la cadena de conexión de MongoDB | Una prueba cifra y descifra un campo con la clave de Infisical |
-| 6 | Levantar Keycloak con su base en `postgres`; crear el realm, los cuatro roles, el cliente confidencial del Gateway, el cliente de cuenta de servicio del Api, la duración de tokens (AD-13) y la acción obligatoria de OTP; exportar el realm a `deploy/compose/` | La cuenta del administrador inicia sesión con segundo factor |
+| 6 | Levantar Keycloak con su base en `postgres` y su URL pública definitiva, publicado en `127.0.0.1:443` por un archivo Compose de preparación y con su nombre en `hosts`; crear el realm, los cuatro roles, el cliente confidencial del Gateway, el cliente de cuenta de servicio del Api, la duración de tokens (AD-13) y la acción obligatoria de OTP; exportar el realm, sin secretos, a `deploy/compose/` | La cuenta del administrador inicia sesión con segundo factor en la URL pública de Keycloak |
 | 7 | Levantar Mailpit con TLS y el collector de OpenTelemetry | Un correo de prueba por SMTP aparece en la API de Mailpit; el collector recibe una traza de prueba |
-| 8 | Repetir en QA desde los mismos archivos, con secretos del entorno `qa` | Los pasos 2 a 7 se verifican en la máquina de QA |
+| 8 | Repetir en QA desde los mismos archivos, con secretos de arranque propios y los del entorno `qa`; copiar los de arranque al gestor de contraseñas | Los pasos 2 a 7 se verifican en la máquina de QA; otro equipo de la red no puede conectarse a ningún servicio |
 
-El Gateway todavía no existe durante la preparación, por eso el paso 2 prueba su certificado con un servidor temporal. La historia de E01 que crea el Gateway comprueba que el navegador lo abre sin advertencia de certificado.
+El Gateway todavía no existe durante la preparación, por eso el paso 2 prueba su certificado con un servidor temporal. La historia de E01 que crea el Gateway retira el archivo Compose de preparación y comprueba que el navegador abre el Gateway y el inicio de sesión sin advertencia de certificado, que `/admin/` y `/realms/master/` se rechazan, y que la consola de Keycloak sigue disponible en `127.0.0.1`.
 
-**Envoltura operativa:** no hay SLO de producción ni costos medidos, porque todo es local y de código abierto. Respaldo de QA: `mongodump` diario del volumen. Antes de entregar cada historia: build sin advertencias, pruebas en verde con la de arquitectura incluida, y las pruebas negativas de OKR-1 para cada endpoint nuevo.
+**Envoltura operativa:** no hay SLO de producción ni costos medidos, porque todo es local y de código abierto. Respaldo de QA: `mongodump` diario de MongoDB y `pg_dump` diario de las bases de Infisical y Keycloak; restaurarlos exige los secretos de arranque (AD-9). Antes de entregar cada historia: build sin advertencias, pruebas en verde con la de arquitectura incluida, y las pruebas negativas de OKR-1 para cada endpoint nuevo.
 
 **Estructura mínima del repositorio:**
 
@@ -410,5 +421,6 @@ E01 construye la base de seguridad completa (BFF, JWE, CSFLE, auditoría, Infisi
 ## Preguntas abiertas
 
 - **Ticket de la preparación de ambientes:** dónde vive en el árbol (historia previa dentro de E01 o entrada del backlog). Lo decide Sofia (`bmad-agent-po`) antes de la Epic Inception de E01.
+- **TLS de PostgreSQL, Redis y el collector:** AD-15 exige TLS entre todos los componentes, pero su lista de certificados no los incluye. Lo decide Winston antes del paso 3 de la preparación de ambientes.
 - **`AGENTS.md` y los secretos de desarrollo:** la política actual dice «user-secrets en desarrollo», y AD-9 deja user-secrets solo para las credenciales de la identidad de máquina de Infisical. Hay que actualizar `AGENTS.md` con `bmad-project-context` antes de la primera historia.
 
