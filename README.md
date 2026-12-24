@@ -41,8 +41,8 @@ La planificación y los tickets que producen los agentes viven en [`_bmad-output
 | Instalación de BMad 7.3.0 | BMad Agent (`/bmad`) | Hecho | `.claude/skills/`, `_bmad/` |
 | 1. Análisis | Mary (`/bmad-agent-analyst`) | Hecho | [Brief](_bmad-output/brief-agendamiento-citas/brief-agendamiento-citas.md) |
 | 2. Requerimientos | John (`/bmad-agent-pm`) | Hecho | [PRD de la iniciativa](_bmad-output/initiative-agendamiento-citas/prd-agendamiento-citas/prd-agendamiento-citas.md) |
-| 3. Ticket de la iniciativa | Sofia (`/bmad-agent-po`) | **Siguiente paso** | `initiative-agendamiento-citas.md` (hoy solo tiene frontmatter) |
-| 4. Arquitectura base | Winston (`/bmad-agent-architect`) | Pendiente | `arch-spine` |
+| 3. Arquitectura base | Winston (`/bmad-agent-architect`) | **Siguiente paso** | `arch-spine`; resuelve OQ-5, OQ-6, OQ-8, OQ-9 y OQ-10 del PRD |
+| 4. Ticket de la iniciativa | Sofia (`/bmad-agent-po`) | Pendiente | `initiative-agendamiento-citas.md` (hoy solo tiene frontmatter) |
 | 5. Épica E01 | Sofia, John, Winston | Pendiente | Epic Inception e historias |
 | 6. Construcción | Amelia (`/bmad-agent-dev`) | Pendiente | Código del backend, web y móvil |
 
@@ -181,11 +181,13 @@ Los comandos de build y pruebas del backend, el frontend y la app móvil se agre
    2. [Glosario](docs/manual-bmad/glosario.md): EARS, OKR, INV, CAP, OQ y demás.
    3. [Fase 1 — Análisis](docs/manual-bmad/01-analisis-brief.md) y [Fase 2 — Requerimientos](docs/manual-bmad/02-planificacion-prd.md).
 2. **Pregunta qué sigue.** En cualquier momento, `/bmad ¿qué sigue?` revisa el estado de los tickets y recomienda el próximo paso.
-3. **Siguiente paso concreto:** en un chat nuevo, pídele a Sofia que genere el ticket de la iniciativa a partir del PRD:
+3. **Siguiente paso concreto:** en un chat nuevo, pídele a Winston la arquitectura base a partir del PRD:
 
    ```text
-   /bmad-agent-po genera el ticket de la iniciativa a partir del PRD
+   /bmad-agent-architect crea la arquitectura base (arch-spine) a partir del PRD
    ```
+
+   Va antes que los tickets porque el PRD deja a la arquitectura cinco decisiones (OQ-5, OQ-6, OQ-8, OQ-9 y OQ-10) que deben estar resueltas antes de la Epic Inception de E01, y porque la [arquitectura de referencia](<docs/estandares/Arquitectura de referencia — Clean Architecture en .NET.md>) define los proyectos y las capas del backend. Después, en otro chat, Sofia genera el ticket de la iniciativa a partir del PRD y de la arquitectura (`/bmad-agent-po genera el ticket de la iniciativa a partir del PRD`).
 
 Reglas de trabajo con los agentes:
 
