@@ -324,13 +324,15 @@ Lista que ejecuta el desarrollador con asesoramiento de arquitectura antes de la
 | # | Paso | Verificación |
 |---|---|---|
 | 1 | Instalar Docker Desktop (contenedores Linux) en el equipo de desarrollo y en la máquina Windows de QA | `docker compose version` responde |
-| 2 | Generar la CA del ambiente y los certificados de cada contenedor con el script de `deploy/compose/certs/`; confiar la CA en la máquina | El navegador abre el Gateway sin advertencia de certificado |
+| 2 | Generar la CA del ambiente y los certificados de cada contenedor con el script de `deploy/compose/certs/`; confiar la CA en la máquina | `openssl verify -CAfile <CA> -verify_hostname <servicio>` acepta cada certificado; el navegador abre sin advertencia un servidor temporal (`openssl s_server -www`) que usa el certificado del Gateway |
 | 3 | Levantar `postgres` y luego Infisical; crear el proyecto `agendamiento`, los entornos `dev` y `qa`, y una identidad de máquina para el Api y otra para el Gateway | El SDK lee un secreto de prueba con cada identidad |
 | 4 | Levantar MongoDB con TLS, autenticación y `keyFile`; iniciar el *replica set*; crear el usuario de la aplicación con permisos solo sobre su base | `rs.status()` muestra un primario; una transacción de prueba confirma |
 | 5 | Generar la clave maestra de CSFLE y la clave privada de JWE, y guardarlas en Infisical junto con la cadena de conexión de MongoDB | Una prueba cifra y descifra un campo con la clave de Infisical |
 | 6 | Levantar Keycloak con su base en `postgres`; crear el realm, los cuatro roles, el cliente confidencial del Gateway, el cliente de cuenta de servicio del Api, la duración de tokens (AD-13) y la acción obligatoria de OTP; exportar el realm a `deploy/compose/` | La cuenta del administrador inicia sesión con segundo factor |
 | 7 | Levantar Mailpit con TLS y el collector de OpenTelemetry | Un correo de prueba por SMTP aparece en la API de Mailpit; el collector recibe una traza de prueba |
 | 8 | Repetir en QA desde los mismos archivos, con secretos del entorno `qa` | Los pasos 2 a 7 se verifican en la máquina de QA |
+
+El Gateway todavía no existe durante la preparación, por eso el paso 2 prueba su certificado con un servidor temporal. La historia de E01 que crea el Gateway comprueba que el navegador lo abre sin advertencia de certificado.
 
 **Envoltura operativa:** no hay SLO de producción ni costos medidos, porque todo es local y de código abierto. Respaldo de QA: `mongodump` diario del volumen. Antes de entregar cada historia: build sin advertencias, pruebas en verde con la de arquitectura incluida, y las pruebas negativas de OKR-1 para cada endpoint nuevo.
 

@@ -18,6 +18,7 @@ Antes de la primera fase, lee estos dos documentos. Explican los patrones que si
 | 1. Análisis | Mary (`/bmad-agent-analyst`) | Brief | [01-analisis-brief.md](01-analisis-brief.md) |
 | 2. Requerimientos | John (`/bmad-agent-pm`) | PRD de la iniciativa | [02-planificacion-prd.md](02-planificacion-prd.md) |
 | 3. Arquitectura | Winston (`/bmad-agent-architect`) | Arquitectura base de la iniciativa | [03-arquitectura-spine.md](03-arquitectura-spine.md) |
+| 4. Tickets | Sofia (`/bmad-agent-po`) | Ticket de la iniciativa y épicas | [04-ticket-iniciativa.md](04-ticket-iniciativa.md) |
 
 ## Guías transversales
 

@@ -114,12 +114,13 @@ Winston trabajó en modo libre, igual que John.
 - **Exige versiones verificadas, no de memoria.** Winston propuso MongoDB 8.3 y, al verificar, la corrigió a 8.0: desde la 8.2, las versiones menores autoalojadas solo se publican para casos específicos.
 - **Ubica cada pieza antes de cerrar.** Si una decisión mueve una responsabilidad (aquí el BFF pasó de la API al Gateway), pide que te explique qué hace cada componente. Ese resumen detecta huecos que la lista de decisiones esconde.
 - **Prepara los ambientes antes de la primera historia.** Keycloak, Infisical, MongoDB con TLS y los certificados no caben en una historia de producto. Déjalos como decisión explícita (aquí AD-17) para que Sofia los planifique.
+- **Comprueba que cada verificación se pueda ejecutar en su momento.** El paso 2 de AD-17 pedía abrir el Gateway, que se construye después; ahora prueba el certificado con un servidor temporal de OpenSSL.
 - **Revisa los «puntos de menor certeza» uno por uno.** Son supuestos de Winston, como la regla de que la capacidad de un bloque es su número de franjas, y una épica posterior puede invalidarlos.
 - **Deja la columna delgada.** Si te tienta definir los campos de una colección, anótalo para el *arch-epic* de la épica dueña: Winston lo pone en «Decisiones diferidas».
 
 ## Siguiente paso
 
 1. Actualiza `AGENTS.md` con `bmad-project-context`, para alinear la regla de secretos con AD-9.
-2. Divide la iniciativa en épicas e historias con Sofia (`/bmad-agent-po`), incluido el ticket de preparación de ambientes.
+2. Escribe el ticket de la iniciativa con Sofia (`/bmad-agent-po`) y divídela en épicas. La preparación de ambientes es la primera entrada de E01 (ver la [fase 4](04-ticket-iniciativa.md)).
 3. Prepara los ambientes con Winston siguiendo la lista de AD-17, antes de la Epic Inception de E01.
 4. Opcional: el sistema de UX con Sally (`/bmad-agent-ux-designer`), porque hay dos interfaces.
